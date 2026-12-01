@@ -1,0 +1,86 @@
+\begin{thebibliography}{10}
+
+\bibitem{Bourgeois2012}
+Nicolas Bourgeois, Bruno Escoffier, Vangelis~Th. Paschos, and Johan M.~M. van
+  Rooij.
+\newblock Fast algorithms for {Max Independent Set}.
+\newblock {\em Algorithmica}, 62(1--2):382--415, 2012.
+
+\bibitem{BoydVandenberghe2004}
+Stephen Boyd and Lieven Vandenberghe.
+\newblock {\em Convex Optimization}.
+\newblock Cambridge University Press, 2004.
+
+\bibitem{Clinch2025}
+Katie Clinch, Serge Gaspers, Tao~Zixu He, Simon Mackenzie, and Tiankuang Zhang.
+\newblock A faster randomized algorithm for vertex cover: An automated
+  approach, 2025.
+\newblock arXiv:2510.09027.
+
+\bibitem{Eppstein2006}
+David Eppstein.
+\newblock Quasiconvex analysis of multivariate recurrence equations for
+  backtracking algorithms.
+\newblock {\em ACM Transactions on Algorithms}, 2(4):492--509, 2006.
+
+\bibitem{FedinKulikov2006}
+Sergey~S. Fedin and Alexander~S. Kulikov.
+\newblock Automated proofs of upper bounds on the running time of splitting
+  algorithms.
+\newblock In {\em Proceedings of the 2nd International Workshop on
+  Parameterized and Exact Computation (IWPEC 2006)}, volume 4169 of {\em LNCS},
+  pages 248--259. Springer, 2006.
+
+\bibitem{FGK06soda}
+Fedor~V. Fomin, Fabrizio Grandoni, and Dieter Kratsch.
+\newblock Measure and conquer: A simple {$O(2^{0.288n})$} independent set
+  algorithm.
+\newblock In {\em Proceedings of the Seventeenth Annual ACM-SIAM Symposium on
+  Discrete Algorithms (SODA 2006)}, pages 18--25. ACM/SIAM, 2006.
+
+\bibitem{FGK09jacm}
+Fedor~V. Fomin, Fabrizio Grandoni, and Dieter Kratsch.
+\newblock A measure \& conquer approach for the analysis of exact algorithms.
+\newblock {\em Journal of the ACM}, 56(5):25:1--25:32, 2009.
+
+\bibitem{FominKratsch2010}
+Fedor~V. Fomin and Dieter Kratsch.
+\newblock {\em Exact Exponential Algorithms}.
+\newblock Texts in Theoretical Computer Science. An EATCS Series. Springer,
+  2010.
+
+\bibitem{GaspersSorkin2012}
+Serge Gaspers and Gregory~B. Sorkin.
+\newblock A totally polynomial-time algorithm for {Max 2-CSP} and improved
+  bounds for {Max 2-SAT}.
+\newblock {\em Journal of Discrete Algorithms}, 12:1--18, 2012.
+
+\bibitem{Gramm2003}
+Jens Gramm, Jiong Guo, Falk H{\"u}ffner, and Rolf Niedermeier.
+\newblock Automated generation of search tree algorithms for hard graph
+  modification problems.
+\newblock In {\em Proceedings of the 11th Annual European Symposium on
+  Algorithms (ESA 2003)}, volume 2832 of {\em LNCS}, pages 642--653. Springer,
+  2003.
+
+\bibitem{Robson1986}
+John~M. Robson.
+\newblock Algorithms for maximum independent sets.
+\newblock {\em Journal of Algorithms}, 7(3):425--440, 1986.
+
+\bibitem{Robson2001}
+John~M. Robson.
+\newblock Finding a maximum independent set in time {$O(2^{n/4})$}.
+\newblock Technical Report 1251-01, LaBRI, Universit{\'e} Bordeaux I, 2001.
+
+\bibitem{TarjanTrojanowski1977}
+Robert~Endre Tarjan and Anthony~E. Trojanowski.
+\newblock Finding a maximum independent set.
+\newblock {\em SIAM Journal on Computing}, 6(3):537--546, 1977.
+
+\bibitem{XiaoNagamochi2017}
+Mingyu Xiao and Hiroshi Nagamochi.
+\newblock Exact algorithms for maximum independent set.
+\newblock {\em Information and Computation}, 255:126--146, 2017.
+
+\end{thebibliography}

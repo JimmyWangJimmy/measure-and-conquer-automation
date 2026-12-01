@@ -1,0 +1,91 @@
+Reproduce-All Pipeline | Python: /opt/homebrew/opt/python@3.14/bin/python3.14
+
+========================================================================
+[STEP] 1/4 Regression & Soundness Unit Tests
+[CMD ] /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s tests -v
+========================================================================
+[STDERR]
+test_anchor_jacm2009_theorem4 (test_regression.TestMeasureAndConquerRegression.test_anchor_jacm2009_theorem4) ... ok
+test_anchor_jacm2009_theorem5 (test_regression.TestMeasureAndConquerRegression.test_anchor_jacm2009_theorem5) ... ok
+test_anchor_soda2006_theorem41 (test_regression.TestMeasureAndConquerRegression.test_anchor_soda2006_theorem41) ... ok
+test_anchor_soda2006_theorem42 (test_regression.TestMeasureAndConquerRegression.test_anchor_soda2006_theorem42) ... ok
+test_branching_number_known_identities (test_regression.TestMeasureAndConquerRegression.test_branching_number_known_identities) ... ok
+test_edge34_matches_degree_only_at_eps_zero (test_regression.TestMeasureAndConquerRegression.test_edge34_matches_degree_only_at_eps_zero) ... ok
+test_edge34_strictly_improves_over_degree_only_global_opt (test_regression.TestMeasureAndConquerRegression.test_edge34_strictly_improves_over_degree_only_global_opt) ... ok
+test_soundness_rejects_invalid_measures (test_regression.TestMeasureAndConquerRegression.test_soundness_rejects_invalid_measures) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.125s
+
+OK
+
+[DONE] 1/4 Regression & Soundness Unit Tests | exit=0 | elapsed=5.20s
+
+========================================================================
+[STEP] 2/4 Published FGK Anchor Verification
+[CMD ] /opt/homebrew/opt/python@3.14/bin/python3.14 scripts/verify_anchors.py
+========================================================================
+=== Anchor Verification Against Published FGK Benchmarks ===
+[PASS] SODA2006_Thm4.1  | published <= 2^0.298 (1.229439) | exact = 2^0.29784057 (1.22930301) | recs=11701 | worst=d=7 m=(0, 0, 0, 0, 7) p=(7, 0, 0, 0, 0, 0, 0)
+[PASS] SODA2006_Thm4.2  | published <= 2^0.288 (1.220947) | exact = 2^0.28719543 (1.22026580) | recs=13326 | worst=d=7 m=(0, 0, 0, 0, 7) p=(8, 0, 0, 0, 0, 0, 0)
+[PASS] JACM2009_Thm4    | published <= 2^0.295 (1.226885) | exact = 2^0.29401328 (1.22604615) | recs=7149 | worst=d=6 M=0 m=(0, 0, 0, 6) in=10 out=10
+[PASS] JACM2009_Thm5    | published <= 2^0.287 (1.220101) | exact = 2^0.28604137 (1.21929006) | recs=7146 | worst=d=5 M=0 m=(0, 0, 5) in=6 out=8
+
+[DONE] 2/4 Published FGK Anchor Verification | exit=0 | elapsed=0.27s
+
+========================================================================
+[STEP] 3/4 Automated Optimization, KKT Certification & Stability Suite
+[CMD ] /opt/homebrew/opt/python@3.14/bin/python3.14 scripts/run_experiments.py
+========================================================================
+=== [1/5] Running Global Optimization Across All Measure Families ===
+  SODA06 Thm4.1: pub=1.22930301 -> F1*=1.22929022
+  SODA06_Thm4.2_F1_D7_concave     : base=1.2202038557 (2^0.28712219n), recs=13326, t=5.38s
+  SODA06_Thm4.2_F2_D7_nonconcave  : base=1.2202038557 (2^0.28712219n), recs=13326, t=5.42s
+  SODA06_Thm4.2_F3_D8_extended    : base=1.2202038557 (2^0.28712219n), recs=70147, t=30.71s
+  SODA06_Thm4.2_F4_D7_allow_w12   : base=1.2202038557 (2^0.28712219n), recs=13326, t=9.52s
+  SODA06_Thm4.2_F5_E34_opt        : base=1.2201911388 (2^0.28710716n), x=[5.1240060e-01 7.7729164e-01 9.2272936e-01 9.8409312e-01 4.3290000e-04]
+  SODA06_Thm4.2_F5_E34_round6     : base=1.2201915720 (2^0.28710767n), x=[5.12401e-01 7.77292e-01 9.22729e-01 9.84093e-01 4.33000e-04]
+  JACM09 Thm4  : pub=1.22604615 -> F1*=1.22604324
+  JACM09_Thm5_F1_D7_concave       : base=1.2192873136 (2^0.28603812n), t=10.82s
+  JACM09_Thm5_F2_D7_nonconcave    : base=1.2192873136 (2^0.28603812n), t=10.82s
+  JACM09_Thm5_F3_D8_extended      : base=1.2192873136 (2^0.28603812n), t=33.35s
+  JACM09_Thm5_F4_D7_allow_w12     : base=1.2192873136 (2^0.28603812n), t=17.35s
+  JACM09_Thm5_F5_E34_opt          : base=1.2192873136, eps*=8.00e-14
+
+=== [2/5] Sweeping Optimal Base tau*(eps) for SODA 2006 vs JACM 2009 ===
+  Swept 22 eps values in [0, 0.0010] for both algorithms.
+
+=== [3/5] Generating and Verifying Exact KKT / Farkas Dual Certificates ===
+  SODA06 F1 : valid=True, tau_LB=1.2202038557, stat_linf=3.09e-17, dg/deps=-0.068176
+  SODA06 F5 : valid=True, tau_LB=1.2201911388, stat_linf=8.33e-17, active=6
+  JACM09 F1 : valid=True, tau_LB=1.2192873136, stat_linf=6.61e-17, dg/deps=+0.226632
+  SODA06 4.1: valid=True, tau_LB=1.2292902209, stat_linf=6.10e-17
+
+=== [4/5] Running Independent Soundness Audits & 1,000-Graph Stress Test ===
+  Audit (exact opt) : passed=True, min_slack=0.000433 (nonneg_eps)
+  Audit (6-dec cert): passed=True, min_slack=0.000433 (nonneg_eps)
+  Monte Carlo (1000 graphs): passed=True, max_mu/n=1.000000, min_edge_drop=0.000000, fold2_tested=325
+
+=== [5/5] Running 25-Seed Multi-Start Stability Benchmarks Across 4 Optimizers ===
+  F1 quasiconvex_ellipsoid : min=1.22020386, med=1.22020386, max=1.22020386, hit@1e-5=25/25, evals=22859, t=4.84s
+  F1 pattern_search        : min=1.22020412, med=1.22192843, max=1.23029133, hit@1e-5=2/25, evals=1084, t=0.36s
+  F1 nelder_mead           : min=1.22026896, med=1.22129703, max=1.23205463, hit@1e-5=0/25, evals=587, t=0.21s
+  F1 differential_evolution: min=1.22027712, med=1.22052023, max=1.23205463, hit@1e-5=0/25, evals=656, t=0.18s
+  F5 quasiconvex_ellipsoid : min=1.22019114, med=1.22019114, beat_F1=25/25, hit@2e-6=25/25
+  F5 pattern_search        : min=1.22019236, med=1.22308692, beat_F1=4/25, hit@2e-6=1/25
+  F5 nelder_mead           : min=1.22020039, med=1.22284916, beat_F1=1/25, hit@2e-6=0/25
+  F5 differential_evolution: min=1.22020209, med=1.22023329, beat_F1=1/25, hit@2e-6=0/25
+
+All 5 experimental suites completed cleanly in 334.4s.
+
+[DONE] 3/4 Automated Optimization, KKT Certification & Stability Suite | exit=0 | elapsed=334.42s
+
+========================================================================
+[STEP] 4/4 Publication Figures & Summary Tables
+[CMD ] /opt/homebrew/opt/python@3.14/bin/python3.14 scripts/generate_figures_tables.py
+========================================================================
+Generated 3 publication-grade PDF figures in results/figures/ and paper/figures/, plus results/tables_summary.txt.
+
+[DONE] 4/4 Publication Figures & Summary Tables | exit=0 | elapsed=1.01s
+
+ALL STEPS PASSED CLEANLY in 340.90s.

@@ -1,0 +1,227 @@
+{
+  "exact_opt_audit": {
+    "passed": true,
+    "checks": {
+      "nonneg_eps": {
+        "slack": 0.0004329020537226366,
+        "passed": true,
+        "detail": "eps >= 0"
+      },
+      "range_w3_lo": {
+        "slack": 0.5124005992455414,
+        "passed": true,
+        "detail": "w_3 >= 0"
+      },
+      "range_w3_hi": {
+        "slack": 0.4875994007544586,
+        "passed": true,
+        "detail": "w_3 <= 1"
+      },
+      "range_w4_lo": {
+        "slack": 0.7772916413712287,
+        "passed": true,
+        "detail": "w_4 >= 0"
+      },
+      "range_w4_hi": {
+        "slack": 0.22270835862877125,
+        "passed": true,
+        "detail": "w_4 <= 1"
+      },
+      "range_w5_lo": {
+        "slack": 0.9227293598149658,
+        "passed": true,
+        "detail": "w_5 >= 0"
+      },
+      "range_w5_hi": {
+        "slack": 0.07727064018503416,
+        "passed": true,
+        "detail": "w_5 <= 1"
+      },
+      "range_w6_lo": {
+        "slack": 0.9840931160379445,
+        "passed": true,
+        "detail": "w_6 >= 0"
+      },
+      "range_w6_hi": {
+        "slack": 0.01590688396205553,
+        "passed": true,
+        "detail": "w_6 <= 1"
+      },
+      "norm_deg3": {
+        "slack": 0.4869500476738746,
+        "passed": true,
+        "detail": "w_3 + (3/2)*eps <= 1"
+      },
+      "norm_deg4": {
+        "slack": 0.22184255452132595,
+        "passed": true,
+        "detail": "w_4 + 2*eps <= 1"
+      },
+      "del_mono_deg3": {
+        "slack": 0.5124005992455414,
+        "passed": true,
+        "detail": "Delta_3 = w_3 >= 0"
+      },
+      "del_mono_deg4": {
+        "slack": 0.2635923359645195,
+        "passed": true,
+        "detail": "Delta_4 = w_4 - w_3 - 3*eps >= 0"
+      },
+      "del_mono_deg5": {
+        "slack": 0.14370611022884655,
+        "passed": true,
+        "detail": "Delta_5 = w_5 - w_4 - 4*eps >= 0"
+      },
+      "del_mono_deg6": {
+        "slack": 0.06136375622297863,
+        "passed": true,
+        "detail": "Delta_6 = w_6 - w_5 >= 0"
+      },
+      "del_mono_deg7": {
+        "slack": 0.01590688396205553,
+        "passed": true,
+        "detail": "Delta_7 = 1 - w_6 >= 0"
+      },
+      "fold_4.2_deg2": {
+        "slack": 0.24577794890496346,
+        "passed": true,
+        "detail": "min over a,b>=3 at (a=3,b=3,d*=4)"
+      },
+      "fold_4.3_deg3": {
+        "slack": 0.4690347194779213,
+        "passed": true,
+        "detail": "min over a,b,c>=3 at (a=3,b=3,c=4)"
+      },
+      "fold_4.4_deg4_2edges": {
+        "slack": 0.8812633822114723,
+        "passed": true,
+        "detail": "min(5w_4 - 2w_5 - w_6, 5w_4 - 3) - 12*eps >= 0"
+      },
+      "fold_4.5_deg4_tri": {
+        "slack": 0.6163723400857849,
+        "passed": true,
+        "detail": "min(4w_4 + w_3 - 3w_5, 4w_4 + w_3 - 3) - 12*eps >= 0"
+      }
+    },
+    "min_slack": 0.0004329020537226366,
+    "bottleneck_check": "nonneg_eps"
+  },
+  "round6_cert_audit": {
+    "passed": true,
+    "checks": {
+      "nonneg_eps": {
+        "slack": 0.000433,
+        "passed": true,
+        "detail": "eps >= 0"
+      },
+      "range_w3_lo": {
+        "slack": 0.512401,
+        "passed": true,
+        "detail": "w_3 >= 0"
+      },
+      "range_w3_hi": {
+        "slack": 0.487599,
+        "passed": true,
+        "detail": "w_3 <= 1"
+      },
+      "range_w4_lo": {
+        "slack": 0.777292,
+        "passed": true,
+        "detail": "w_4 >= 0"
+      },
+      "range_w4_hi": {
+        "slack": 0.22270800000000002,
+        "passed": true,
+        "detail": "w_4 <= 1"
+      },
+      "range_w5_lo": {
+        "slack": 0.922729,
+        "passed": true,
+        "detail": "w_5 >= 0"
+      },
+      "range_w5_hi": {
+        "slack": 0.07727099999999998,
+        "passed": true,
+        "detail": "w_5 <= 1"
+      },
+      "range_w6_lo": {
+        "slack": 0.984093,
+        "passed": true,
+        "detail": "w_6 >= 0"
+      },
+      "range_w6_hi": {
+        "slack": 0.015907000000000004,
+        "passed": true,
+        "detail": "w_6 <= 1"
+      },
+      "norm_deg3": {
+        "slack": 0.48694950000000004,
+        "passed": true,
+        "detail": "w_3 + (3/2)*eps <= 1"
+      },
+      "norm_deg4": {
+        "slack": 0.22184199999999998,
+        "passed": true,
+        "detail": "w_4 + 2*eps <= 1"
+      },
+      "del_mono_deg3": {
+        "slack": 0.512401,
+        "passed": true,
+        "detail": "Delta_3 = w_3 >= 0"
+      },
+      "del_mono_deg4": {
+        "slack": 0.263592,
+        "passed": true,
+        "detail": "Delta_4 = w_4 - w_3 - 3*eps >= 0"
+      },
+      "del_mono_deg5": {
+        "slack": 0.14370500000000003,
+        "passed": true,
+        "detail": "Delta_5 = w_5 - w_4 - 4*eps >= 0"
+      },
+      "del_mono_deg6": {
+        "slack": 0.061363999999999974,
+        "passed": true,
+        "detail": "Delta_6 = w_6 - w_5 >= 0"
+      },
+      "del_mono_deg7": {
+        "slack": 0.015907000000000004,
+        "passed": true,
+        "detail": "Delta_7 = 1 - w_6 >= 0"
+      },
+      "fold_4.2_deg2": {
+        "slack": 0.245778,
+        "passed": true,
+        "detail": "min over a,b>=3 at (a=3,b=3,d*=4)"
+      },
+      "fold_4.3_deg3": {
+        "slack": 0.46903700000000004,
+        "passed": true,
+        "detail": "min over a,b,c>=3 at (a=3,b=3,c=4)"
+      },
+      "fold_4.4_deg4_2edges": {
+        "slack": 0.881264,
+        "passed": true,
+        "detail": "min(5w_4 - 2w_5 - w_6, 5w_4 - 3) - 12*eps >= 0"
+      },
+      "fold_4.5_deg4_tri": {
+        "slack": 0.6163730000000001,
+        "passed": true,
+        "detail": "min(4w_4 + w_3 - 3w_5, 4w_4 + w_3 - 3) - 12*eps >= 0"
+      }
+    },
+    "min_slack": 0.000433,
+    "bottleneck_check": "nonneg_eps"
+  },
+  "monte_carlo_1000_graphs": {
+    "passed": true,
+    "stats": {
+      "n_graphs": 1000.0,
+      "max_mu_over_n": 1.0,
+      "min_edge_deletion_drop": 0.0,
+      "min_vertex_deletion_drop": 0.0,
+      "min_deg2_folding_drop": 0.24664399999999986,
+      "n_deg2_foldings_tested": 325.0
+    }
+  }
+}

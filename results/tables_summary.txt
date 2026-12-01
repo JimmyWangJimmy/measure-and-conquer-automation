@@ -1,0 +1,37 @@
+=== Reproducible Paper Numbers Summary ===
+SODA06_Thm4.1_published            | base=1.2293030094 | exp=0.29784057 | w=[0.5596, 0.8405, 0.9562, 0.9964]
+SODA06_Thm4.1_F1_opt               | base=1.2292902209 | exp=0.29782556 | w=[0.559612, 0.840512, 0.956183, 0.996383]
+SODA06_Thm4.2_published            | base=1.2202658003 | exp=0.28719543 | w=[0.5139, 0.7783, 0.923, 0.9842]
+SODA06_Thm4.2_F1_D7_concave        | base=1.2202038557 | exp=0.28712219 | w=[0.512374, 0.777944, 0.922779, 0.984111]
+SODA06_Thm4.2_F2_D7_nonconcave     | base=1.2202038557 | exp=0.28712219 | w=[0.512374, 0.777944, 0.922779, 0.984111]
+SODA06_Thm4.2_F3_D8_extended       | base=1.2202038557 | exp=0.28712219 | w=[0.512374, 0.777944, 0.922779, 0.984111, 1.0]
+SODA06_Thm4.2_F4_D7_allow_w12      | base=1.2202038557 | exp=0.28712219 | w=[-0.0, 0.0, 0.512374, 0.777944, 0.922779, 0.984111]
+SODA06_Thm4.2_F5_E34_round6        | base=1.2201915720 | exp=0.28710767 | w=[0.512401, 0.777292, 0.922729, 0.984093, 0.000433]
+SODA06_Thm4.2_F5_E34_opt           | base=1.2201911388 | exp=0.28710716 | w=[0.512401, 0.777292, 0.922729, 0.984093, 0.000433]
+JACM09_Thm4_published              | base=1.2260461495 | exp=0.29401328 | w=[0.620196, 0.853632, 0.954402, 0.99328]
+JACM09_Thm4_F1_opt                 | base=1.2260432437 | exp=0.29400987 | w=[0.620189, 0.853631, 0.954402, 0.993283]
+JACM09_Thm5_published              | base=1.2192900584 | exp=0.28604137 | w=[0.54534, 0.811103, 0.933335, 0.985228]
+JACM09_Thm5_F1_D7_concave          | base=1.2192873136 | exp=0.28603812 | w=[0.545348, 0.811098, 0.933336, 0.985228]
+JACM09_Thm5_F2_D7_nonconcave       | base=1.2192873136 | exp=0.28603812 | w=[0.545348, 0.811098, 0.933336, 0.985228]
+JACM09_Thm5_F3_D8_extended         | base=1.2192873136 | exp=0.28603812 | w=[0.545348, 0.811098, 0.933336, 0.985228, 1.0]
+JACM09_Thm5_F4_D7_allow_w12        | base=1.2192873136 | exp=0.28603812 | w=[-0.0, -0.0, 0.545348, 0.811098, 0.933336, 0.985228]
+JACM09_Thm5_F5_E34_opt             | base=1.2192873136 | exp=0.28603812 | w=[0.545348, 0.811098, 0.933336, 0.985228, 0.0]
+
+CERT SODA06_Thm4.2_F1     | tau_LB=1.2202038557 | stat_linf=3.09e-17 | valid=True | dg/deps=-0.068176
+CERT SODA06_Thm4.2_F5_E34 | tau_LB=1.2201911388 | stat_linf=8.33e-17 | valid=True
+CERT JACM09_Thm5_F1       | tau_LB=1.2192873136 | stat_linf=6.61e-17 | valid=True | dg/deps=+0.226632
+CERT SODA06_Thm4.1_F1     | tau_LB=1.2292902209 | stat_linf=6.10e-17 | valid=True
+
+STABILITY f1_summary:
+  quasiconvex_ellipsoid  | min=1.22020386 | med=1.22020386 | max=1.22020386 | hit=25/25
+  pattern_search         | min=1.22020412 | med=1.22192843 | max=1.23029133 | hit=2/25
+  nelder_mead            | min=1.22026896 | med=1.22129703 | max=1.23205463 | hit=0/25
+  differential_evolution | min=1.22027712 | med=1.22052023 | max=1.23205463 | hit=0/25
+STABILITY f5_summary:
+  quasiconvex_ellipsoid  | min=1.22019114 | med=1.22019114 | max=1.22019114 | hit=25/25 | beat_F1=25/25
+  pattern_search         | min=1.22019236 | med=1.22308692 | max=1.22860304 | hit=1/25 | beat_F1=4/25
+  nelder_mead            | min=1.22020039 | med=1.22284916 | max=1.24107480 | hit=0/25 | beat_F1=1/25
+  differential_evolution | min=1.22020209 | med=1.22023329 | max=1.24629615 | hit=0/25 | beat_F1=1/25
+
+AUDIT round6 passed=True min_slack=0.000433
+MONTE_CARLO passed=True stats={'n_graphs': 1000.0, 'max_mu_over_n': 1.0, 'min_edge_deletion_drop': 0.0, 'min_vertex_deletion_drop': 0.0, 'min_deg2_folding_drop': 0.24664399999999986, 'n_deg2_foldings_tested': 325.0}

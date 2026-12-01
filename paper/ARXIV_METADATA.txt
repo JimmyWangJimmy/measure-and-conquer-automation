@@ -1,0 +1,21 @@
+=== arXiv Submission Metadata (Copy-Paste Ready) ===
+
+Title:
+Automating Measure & Conquer: Certified Optimality Barriers and Strict Edge-Weighted Separation on Maximum Independent Set
+
+Authors:
+Jiaming Wang
+
+Primary Category:
+cs.DS (Data Structures and Algorithms)
+
+Cross-List / Secondary Category:
+cs.AI (Artificial Intelligence)
+
+Comments:
+16 pages, 3 figures, 7 tables. Complete reproducible code, KKT/Farkas certificates, and independent soundness auditor available at https://github.com/JimmyWangJimmy/measure-and-conquer-automation
+
+Abstract (standard LaTeX macros only, ready to paste into arXiv web form):
+Measure & Conquer (M&C) turns the worst-case analysis of exact exponential branching algorithms into the design of a non-standard potential function $\mu(G)$ bounding the recursion tree size. While recent work has begun automating branching-rule discovery---most notably Clinch et al. (2025, arXiv:2510.09027), whose GenSA pipeline synthesizes randomized Vertex Cover rules while explicitly leaving the measure function human-specified---automating the complementary layer of measure-function discovery, global optimization, soundness auditing, and optimality certification on a fixed algorithm remains largely manual.
+
+We develop a fully automated, certifiable M&C measure-optimization and dual-verification framework and evaluate it on the classic Maximum Independent Set (MIS) branching algorithms of Fomin, Grandoni, and Kratsch (SODA 2006, $O^*(2^{0.288n})$; JACM 2009, $O^*(2^{0.287n})$). After verifying our analyzer by exactly reproducing all four published FGK benchmarks as self-check anchors, we establish four main results: (1) Certified Degree-Only Optimality Barriers: Across the entire infinite-dimensional space $\mathcal{M}_{\mathrm{deg}}(\infty)$ of sound vertex-degree measures---relaxing concavity ($\mathcal{F}_2$), extending the saturation degree ($D=8$, 70,147 recurrences, $\mathcal{F}_3$), and permitting $w_1, w_2 \ge 0$ ($\mathcal{F}_4$)---all relaxations collapse to unique KKT-certified global optima: $\tau^*_{\mathrm{deg}} = 1.22020386$ ($O^*(2^{0.287122n})$, dual lower bound $\tau_{\mathrm{LB}} = 1.22020386$, stationarity residual $3.09 \times 10^{-17}$) on FGK SODA 2006 Theorem 4.2, and $\tau^*_{\mathrm{JACM}} = 1.21928731$ ($O^*(2^{0.286038n})$, residual $6.61 \times 10^{-17}$) on FGK JACM 2009 Theorem 5. (2) Strict Separation via an Edge-Weighted Measure ($\mathcal{F}_5^{\{3,4\}}$): Adding a single nonnegative weight $\varepsilon$ on edges with endpoint degrees $\{3,4\}$, $\mu_{\{3,4\}}(G) = \sum_{v \in V} w_{d(v)} + \varepsilon |E_{3,4}(G)|$, yields a fully sound measure on FGK SODA 2006 Theorem 4.2 achieving $\tau^*_{\{3,4\}} = 1.22019114$ ($O^*(2^{0.287107n})$) at $\varepsilon^* = 0.00043290$, with a 6-decimal human-verifiable witness achieving $1.22019157$. Although small in absolute magnitude ($\Delta\tau = -7.47 \times 10^{-5}$ over FGK's published weights and $-1.27 \times 10^{-5}$ over $\mathcal{M}_{\mathrm{deg}}(\infty)$), this gap is strictly certified past the entire degree-only barrier and independently verified by a 20-inequality adversarial soundness audit and a 1,000-graph stress test. (3) First-Order KKT Extension Diagnostic and Regime Contrast: Evaluating the dual-weighted directional derivative $\sum_j \lambda_j \partial_\varepsilon g_{r_j}|_{\varepsilon=0^+}$ predicts the exact sign of edge-weighted separation across algorithms: it is strictly negative ($-0.0682 < 0$) on SODA 2006, but strictly positive ($+0.2266 > 0$) on JACM 2009, yielding a one-line global convexity proof that $\varepsilon^* = 0$ on JACM 2009 due to replacing degree-$\le 4$ folding with degree-2-only folding. (4) Why Derivative-Free Search Fails at KKT Ridges: Across 25 random initializations on the 6-facet non-smooth KKT valley of $\mathcal{F}_5^{\{3,4\}}$, quasiconvex epigraph bisection with symmetrized ellipsoid cutting planes attains the global optimum on 25/25 (100%) runs, whereas Pattern Search (4/25), Nelder-Mead (1/25), and Differential Evolution (1/25) stall at non-smooth ridges.
