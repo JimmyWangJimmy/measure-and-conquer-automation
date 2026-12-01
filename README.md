@@ -1,6 +1,6 @@
 # Automated Measure Optimization, Interval-Certified Dual Bounds, and Edge-Weighted Separation in Measure & Conquer
 
-**Author:** Jiaming Wang (`JimmyWangJimmy@outlook.com`)  
+**Author:** Jiaming Wang, Tsinghua University (`wang-jm25@mails.tsinghua.edu.cn`, `JimmyWangJimmy@outlook.com`)  
 **Repository:** https://github.com/JimmyWangJimmy/measure-and-conquer-automation
 
 Reproducible code, experimental datasets, rational/interval KKT optimality certificates, explicit counterexamples ($G_1$, $G_2$), independent soundness audits, and arXiv LaTeX sources accompanying our paper on automating **Measure & Conquer (M&C) measure-function optimization and dual certification** on the fixed Maximum Independent Set (MIS) branching algorithms of **Fomin, Grandoni, and Kratsch (SODA 2006; JACM 2009)**.
