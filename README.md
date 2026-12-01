@@ -1,6 +1,9 @@
 # Automated Measure Optimization, Interval-Certified Dual Bounds, and Edge-Weighted Separation in Measure & Conquer
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24720253.svg)](https://doi.org/10.5281/zenodo.24720253)
+
 **Author:** Jiaming Wang, Tsinghua University (`wang-jm25@mails.tsinghua.edu.cn`, `JimmyWangJimmy@outlook.com`)  
+**Preprint (Zenodo DOI):** https://doi.org/10.5281/zenodo.24720253  
 **Repository:** https://github.com/JimmyWangJimmy/measure-and-conquer-automation
 
 Reproducible code, experimental datasets, rational/interval KKT optimality certificates, explicit counterexamples ($G_1$, $G_2$), independent soundness audits, and arXiv LaTeX sources accompanying our paper on automating **Measure & Conquer (M&C) measure-function optimization and dual certification** on the fixed Maximum Independent Set (MIS) branching algorithms of **Fomin, Grandoni, and Kratsch (SODA 2006; JACM 2009)**.
@@ -62,4 +65,18 @@ To compile the LaTeX manuscript (e.g., with `tectonic` or `pdflatex` + `bibtex`)
 
 ```bash
 cd paper && tectonic main.tex
+```
+
+## Citation
+
+```bibtex
+@misc{Wang2026MeasureConquer,
+  author    = {Jiaming Wang},
+  title     = {Automated Measure Optimization, Interval-Certified Dual Bounds, and Edge-Weighted Separation in Measure \& Conquer},
+  year      = {2026},
+  publisher = {Zenodo},
+  version   = {1.0.0},
+  doi       = {10.5281/zenodo.24720253},
+  url       = {https://doi.org/10.5281/zenodo.24720253}
+}
 ```
