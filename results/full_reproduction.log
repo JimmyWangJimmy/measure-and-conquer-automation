@@ -12,17 +12,19 @@ test_anchor_soda2006_theorem42 (test_regression.TestMeasureAndConquerRegression.
 test_branching_number_known_identities (test_regression.TestMeasureAndConquerRegression.test_branching_number_known_identities) ... ok
 test_counterexample_g1_repaired_by_w2_half_eps (test_regression.TestMeasureAndConquerRegression.test_counterexample_g1_repaired_by_w2_half_eps)
 Verify that w_2=0 fails on the 24-vertex deg-2 chain graph G_1 while w_2=eps/2 eliminates it. ... ok
+test_counterexample_g2_soda2006_deg3_folding (test_regression.TestMeasureAndConquerRegression.test_counterexample_g2_soda2006_deg3_folding)
+Verify explicit 32-vertex dominance-free graph G_2 breaks SODA'06 deg-3 folding even at eps=0. ... ok
 test_edge34_matches_degree_only_at_eps_zero (test_regression.TestMeasureAndConquerRegression.test_edge34_matches_degree_only_at_eps_zero)
 Verify that DP-compressed 6,419-rec F5 matches full 13,326-rec F1 at eps=0 across 8 feasible points. ... ok
 test_edge34_strictly_improves_over_degree_only_global_opt (test_regression.TestMeasureAndConquerRegression.test_edge34_strictly_improves_over_degree_only_global_opt) ... ok
 test_soundness_rejects_invalid_measures (test_regression.TestMeasureAndConquerRegression.test_soundness_rejects_invalid_measures) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 6.252s
+Ran 10 tests in 6.234s
 
 OK
 
-[DONE] 1/4 Regression & Soundness Unit Tests | exit=0 | elapsed=6.32s
+[DONE] 1/4 Regression & Soundness Unit Tests | exit=0 | elapsed=6.35s
 
 ========================================================================
 [STEP] 2/4 Published FGK Anchor Verification
@@ -42,46 +44,48 @@ OK
 ========================================================================
 === [1/5] Running Global Optimization Across All Measure Families ===
   SODA06 Thm4.1: pub=1.22930301 -> F1*=1.22929022
-  SODA06_Thm4.2_F1_D7_concave     : base=1.2202038557 (2^0.28712219n), recs=13326, t=5.29s
-  SODA06_Thm4.2_F2_D7_nonconcave  : base=1.2202038557 (2^0.28712219n), recs=13326, t=5.34s
-  SODA06_Thm4.2_F3_D8_extended    : base=1.2202038557 (2^0.28712219n), recs=70147, t=30.88s
-  SODA06_Thm4.2_F4_D7_allow_w12   : base=1.2202038557 (2^0.28712219n), recs=13326, t=9.55s
+  SODA06_Thm4.2_F1_D7_concave     : base=1.2202038557 (2^0.28712219n), recs=13326, t=5.26s
+  SODA06_Thm4.2_F2_D7_nonconcave  : base=1.2202038557 (2^0.28712219n), recs=13326, t=5.27s
+  SODA06_Thm4.2_F3_D8_extended    : base=1.2202038557 (2^0.28712219n), recs=70147, t=30.84s
+  SODA06_Thm4.2_F4_D7_allow_w12   : base=1.2202038557 (2^0.28712219n), recs=13326, t=9.45s
+  SODA06_Thm4.2_F5_eps0_ablation  : base=1.2202038557 (2^0.28712219n), recs=6419
   SODA06_Thm4.2_F5_E34_opt        : base=1.2201943835 (2^0.28711100n), x=[5.1250340e-01 7.7732681e-01 9.2274199e-01 9.8409776e-01 4.2563000e-04]
   SODA06_Thm4.2_F5_E34_round6     : base=1.2201946651 (2^0.28711133n), x=[5.12503e-01 7.77327e-01 9.22742e-01 9.84098e-01 4.26000e-04]
   JACM09 Thm4  : pub=1.22604615 -> F1*=1.22604324
-  JACM09_Thm5_F1_D7_concave       : base=1.2192873136 (2^0.28603812n), t=10.77s
-  JACM09_Thm5_F2_D7_nonconcave    : base=1.2192873136 (2^0.28603812n), t=10.80s
-  JACM09_Thm5_F3_D8_extended      : base=1.2192873136 (2^0.28603812n), t=33.74s
-  JACM09_Thm5_F4_D7_allow_w12     : base=1.2192873136 (2^0.28603812n), t=17.38s
+  JACM09_Thm5_F1_D7_concave       : base=1.2192873136 (2^0.28603812n), t=10.81s
+  JACM09_Thm5_F2_D7_nonconcave    : base=1.2192873136 (2^0.28603812n), t=10.78s
+  JACM09_Thm5_F3_D8_extended      : base=1.2192873136 (2^0.28603812n), t=33.13s
+  JACM09_Thm5_F4_D7_allow_w12     : base=1.2192873136 (2^0.28603812n), t=17.30s
   JACM09_Thm5_F5_E34_opt          : base=1.2192873136, eps*=8.00e-14
 
 === [2/5] Sweeping Optimal Base tau*(eps) for SODA 2006 vs JACM 2009 ===
   Swept 22 eps values in [0, 0.0010] for both algorithms.
 
 === [3/5] Generating and Verifying Exact KKT / Farkas Dual Certificates ===
-  SODA06 F1 : valid=True, tau_LB=1.2202038557, stat_linf=3.09e-17, dg/deps=-0.051689
-  SODA06 F5 : valid=True, tau_LB=1.2201943835, stat_linf=5.77e-17, active=6
-  JACM09 F1 : valid=True, tau_LB=1.2192873136, stat_linf=6.61e-17, dg/deps=+0.226632
-  SODA06 4.1: valid=True, tau_LB=1.2292902209, stat_linf=6.10e-17
+  SODA06 F1 : valid=True, tau_LB=1.2202038500 (24404077/20000000), L_lo=1.00000001087032, dg/deps=-0.051689
+  SODA06 F5 : valid=True, tau_LB=1.2201943800 (61009719/50000000), L_lo=1.00000000604992, active=6
+  JACM09 F1 : valid=True, tau_LB=1.2192873100 (121928731/100000000), L_lo=1.00000000718082, dg/deps=+0.226632
+  SODA06 4.1: valid=True, tau_LB=1.2292902100 (122929021/100000000), L_lo=1.00000002168892
 
 === [4/5] Running Independent Soundness Audits & 1,000-Graph Stress Test ===
   Audit (exact opt) : passed=True, scalars=117, min_slack=0.000000 (fold_4.2_deg2_a2)
   Audit (6-dec cert): passed=True, scalars=117, min_slack=0.000000 (fold_4.2_deg2_a2)
   Monte Carlo (1000 graphs): passed=True, max_mu/n=1.000000, min_fold2_all=-0.000000, fold2_all=1535, fold2_a2=566
+  Counterexample G_2 (32v, 90e, deg>=3, dom-free): FGK pub delta_mu=+1.044700, F5 round6 delta_mu=+1.051435
 
 === [5/5] Running 25-Seed Multi-Start Stability Benchmarks Across 4 Optimizers ===
-  F1 quasiconvex_ellipsoid : min=1.22020386, med=1.22020386, max=1.22020386, hit@1e-5=25/25, evals=22859, t=4.87s
-  F1 pattern_search        : min=1.22020412, med=1.22192843, max=1.23029133, hit@1e-5=2/25, evals=1084, t=0.37s
-  F1 nelder_mead           : min=1.22026896, med=1.22129703, max=1.23205463, hit@1e-5=0/25, evals=587, t=0.21s
-  F1 differential_evolution: min=1.22027712, med=1.22052023, max=1.23205463, hit@1e-5=0/25, evals=656, t=0.18s
-  F5 quasiconvex_ellipsoid : min=1.22019438, med=1.22019438, beat_F1=25/25, hit@2e-6=25/25
-  F5 pattern_search        : min=1.22019507, med=1.22213804, beat_F1=3/25, hit@2e-6=3/25
-  F5 nelder_mead           : min=1.22020256, med=1.22178435, beat_F1=1/25, hit@2e-6=0/25
-  F5 differential_evolution: min=1.22020088, med=1.22022112, beat_F1=1/25, hit@2e-6=0/25
+  F1 quasiconvex_ellipsoid : min=1.22020386, med=1.22020386, max=1.22020386, hit@1e-5=25/25, evals=21234, t=4.49s
+  F1 pattern_search        : min=1.22020395, med=1.22020415, max=1.22021888, hit@1e-5=24/25, evals=13591, t=4.49s
+  F1 nelder_mead           : min=1.22020386, med=1.22020386, max=1.22020495, hit@1e-5=25/25, evals=13002, t=4.49s
+  F1 differential_evolution: min=1.22020386, med=1.22020386, max=1.22622843, hit@1e-5=24/25, evals=13436, t=4.49s
+  F5 quasiconvex_ellipsoid : min=1.22019438, med=1.22019438, beat_F1=25/25, hit@2e-6=25/25, evals=34779, t=0.92s
+  F5 pattern_search        : min=1.22019442, med=1.22019801, beat_F1=16/25, hit@2e-6=9/25, evals=15137, t=0.92s
+  F5 nelder_mead           : min=1.22019458, med=1.22019780, beat_F1=22/25, hit@2e-6=8/25, evals=14369, t=0.92s
+  F5 differential_evolution: min=1.22019438, med=1.22019438, beat_F1=25/25, hit@2e-6=25/25, evals=13705, t=0.92s
 
-All 5 experimental suites completed cleanly in 334.3s.
+All 5 experimental suites completed cleanly in 703.9s.
 
-[DONE] 3/4 Automated Optimization, KKT Certification & Stability Suite | exit=0 | elapsed=334.32s
+[DONE] 3/4 Automated Optimization, KKT Certification & Stability Suite | exit=0 | elapsed=703.95s
 
 ========================================================================
 [STEP] 4/4 Publication Figures & Summary Tables
@@ -89,6 +93,6 @@ All 5 experimental suites completed cleanly in 334.3s.
 ========================================================================
 Generated 3 publication-grade PDF figures in results/figures/ and paper/figures/, plus results/tables_summary.txt.
 
-[DONE] 4/4 Publication Figures & Summary Tables | exit=0 | elapsed=0.95s
+[DONE] 4/4 Publication Figures & Summary Tables | exit=0 | elapsed=0.99s
 
-ALL STEPS PASSED CLEANLY in 341.86s.
+ALL STEPS PASSED CLEANLY in 711.55s.

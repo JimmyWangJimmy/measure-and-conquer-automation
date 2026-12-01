@@ -195,6 +195,124 @@ def build_counterexample_g1() -> Tuple[List[set], int, int]:
     return adj, 2, 1
 
 
+def has_dominance(adj: List[set]) -> bool:
+    """Return True iff there exist distinct vertices u, v with N[u] <= N[v]."""
+    n = len(adj)
+    closed = [adj[i] | {i} for i in range(n)]
+    for u in range(n):
+        for v in range(n):
+            if u != v and closed[u].issubset(closed[v]):
+                return True
+    return False
+
+
+def build_counterexample_g2() -> Tuple[List[set], int]:
+    """Construct an explicit 32-vertex simple, connected, dominance-free graph G_2 with
+    minimum degree 3 demonstrating that FGK SODA 2006 degree-3 folding strictly increases
+    even FGK's own published degree-only measure (eps = 0) due to external-neighbor splitting.
+
+    Structure:
+      - v = 0 (deg 3), N(v) = {u1=1 (deg 7), u2=2 (deg 3), u3=3 (deg 3)}, edge (u2, u3) in E,
+        giving 2 anti-edges {u1, u2} and {u1, u3} (no anti-triangle -> v is foldable of deg 3).
+      - u1=1 connects to 6 external deg-3 vertices z_0..z_5 = {4..9}.
+      - u2=2 connects to y_2 = 10; u3=3 connects to y_3 = 11.
+      - Background vertices {10..31} form a dominance-free 5-regular/6-regular circulant-bipartite
+        gadget attaching each z_i to two distinct background vertices of degree >= 6, so that
+        d(z_i) = 3, d(bg) >= 5, min_deg(G_2) = 3, G_2 is connected, and has_dominance(G_2) == False.
+    """
+    n = 32
+    adj = [set() for _ in range(n)]
+
+    def add_e(a: int, b: int) -> None:
+        adj[a].add(b)
+        adj[b].add(a)
+
+    # Local foldable degree-3 gadget: v=0, u1=1, u2=2, u3=3 with edge (2, 3)
+    add_e(0, 1)
+    add_e(0, 2)
+    add_e(0, 3)
+    add_e(2, 3)
+
+    # 6 external degree-3 neighbors of u1: z_0..z_5 = 4..9
+    for z in range(4, 10):
+        add_e(1, z)
+
+    # External neighbors of u2 and u3: y_2 = 10, y_3 = 11
+    add_e(2, 10)
+    add_e(3, 11)
+
+    # Background on 22 vertices {10..31}: 5-regular circulant with offsets {1, 3, 7, 11}
+    # (offsets 1, 3, 7 give 6 edges each, offset 11 gives 1 -> 7-regular, zero dominance!)
+    bg = list(range(10, 32))
+    m = len(bg)  # 22
+    for idx in range(m):
+        u = bg[idx]
+        for off in (1, 3, 7):
+            add_e(u, bg[(idx + off) % m])
+
+    # Connect each z_k (k=0..5 -> vertex 4+k) to two distinct background vertices
+    # (2*k + 12) and (2*k + 13), giving every z_k degree exactly 3 and every bg vertex degree >= 6
+    for k in range(6):
+        add_e(4 + k, 12 + 2 * k)
+        add_e(4 + k, 13 + 2 * k)
+
+    return adj, 0
+
+
+def fold_deg3_vertex(adj: List[set], v: int) -> List[set]:
+    """Perform exact FGK SODA 2006 degree-3 folding on a foldable vertex v with 2 anti-edges."""
+    nbrs = sorted(adj[v])
+    assert len(nbrs) == 3
+    anti = [(nbrs[i], nbrs[j]) for i in range(3) for j in range(i + 1, 3) if nbrs[j] not in adj[nbrs[i]]]
+    assert len(anti) == 2
+    n = len(adj)
+    closed_v = set(nbrs) | {v}
+    # Build new graph: remove closed_v (leave empty), append 2 new contracted vertices
+    adj_f = [set(s - closed_v) if idx not in closed_v else set() for idx, s in enumerate(adj)]
+    idx_a, idx_b = n, n + 1
+    adj_f.append(set())
+    adj_f.append(set())
+    # Connect new vertices to union of external neighborhoods of each anti-edge pair
+    ext_a = (adj[anti[0][0]] | adj[anti[0][1]]) - closed_v
+    ext_b = (adj[anti[1][0]] | adj[anti[1][1]]) - closed_v
+    for x in ext_a:
+        adj_f[idx_a].add(x)
+        adj_f[x].add(idx_a)
+    for x in ext_b:
+        adj_f[idx_b].add(x)
+        adj_f[x].add(idx_b)
+    # Connect the two contracted vertices (they share the common vertex u1)
+    adj_f[idx_a].add(idx_b)
+    adj_f[idx_b].add(idx_a)
+    return adj_f
+
+
+def verify_counterexample_g2(
+    w2: float, w3: float, w4: float, w5: float, w6: float, eps: float
+) -> Dict[str, float | bool | int]:
+    """Evaluate exact FGK SODA 2006 degree-3 folding on the 32-vertex dominance-free graph G_2."""
+    adj, v_idx = build_counterexample_g2()
+    w = [0.0, 0.0, w2, w3, w4, w5, w6, 1.0]
+    mu_before = measure_graph_e34(adj, w, eps)
+    adj_after = fold_deg3_vertex(adj, v_idx)
+    mu_after = measure_graph_e34(adj_after, w, eps)
+    # Verify graph properties
+    degs_before = [len(s) for s in adj]
+    z_degs_before = [len(adj[z]) for z in range(4, 10)]
+    z_degs_after = [len(adj_after[z]) for z in range(4, 10)]
+    return {
+        "n_vertices": len(adj),
+        "n_edges": sum(degs_before) // 2,
+        "min_degree": min(degs_before),
+        "dominance_free": not has_dominance(adj),
+        "z_degs_before": z_degs_before,
+        "z_degs_after": z_degs_after,
+        "mu_before": float(mu_before),
+        "mu_after": float(mu_after),
+        "delta_mu": float(mu_after - mu_before),
+    }
+
+
 def verify_counterexample_g1(
     w2: float, w3: float, w4: float, w5: float, w6: float, eps: float
 ) -> Dict[str, float]:

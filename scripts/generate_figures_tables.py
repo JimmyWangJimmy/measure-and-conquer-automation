@@ -86,7 +86,7 @@ def make_fig1(opt: dict, certs: dict) -> None:
 
     ax.axhline(
         bar_barrier, color="#c0392b", linestyle="--", linewidth=1.35, zorder=4,
-        label=rf"KKT Degree-Only Barrier $\tau_{{\mathrm{{LB}}}}(\mathcal{{M}}_{{\mathrm{{deg}}}}(\infty)) = {barrier:.8f}$",
+        label=rf"Interval-Certified Barrier $\tau_{{\mathrm{{LB}}}}(\mathcal{{M}}_{{\mathrm{{deg}}}}) = {barrier:.8f}$",
     )
 
     for xi, b, d in zip(x, bases, deltas):
@@ -100,13 +100,13 @@ def make_fig1(opt: dict, certs: dict) -> None:
     ax.set_xticklabels(labels)
     ax.set_ylabel(r"Branching Base $(\tau - 1.2200) \times 10^{4}$")
     ax.set_ylim(1.55, 3.15)
-    ax.set_title("FGK SODA 2006 (Thm. 4.2): Degree-Only Barrier vs. Edge-Weighted Separation", fontsize=9.8)
+    ax.set_title("FGK SODA 2006 (Thm. 4.2, Recurrence Model): Degree-Only vs. Edge-Weighted", fontsize=9.4)
     ax.legend(loc="upper right", frameon=True, framealpha=0.95)
 
     # Annotate strict gap dynamically above the green bars
     gap_e6 = (bases[-1] - barrier) * 1e6
     ax.annotate(
-        r"Strictly breaks $\mathcal{M}_{\mathrm{deg}}(\infty)$" + "\n" + rf"barrier (${gap_e6:.2f}\times 10^{{-6}}$)",
+        r"Below $\mathcal{M}_{\mathrm{deg}}$ barrier" + "\n" + rf"(${gap_e6:.2f}\times 10^{{-6}}$)",
         xy=(6, deltas[-1] + 0.03), xytext=(4.12, 2.46),
         arrowprops=dict(arrowstyle="->", color="#0d7a59", lw=1.15, connectionstyle="arc3,rad=-0.15"),
         fontsize=7.7, color="#0d7a59", fontweight="bold",
@@ -207,8 +207,8 @@ def make_fig3(stab: dict, opt: dict) -> None:
     ax1.set_xticks(range(len(methods)))
     ax1.set_xticklabels(short_names, fontsize=8.0)
     ax1.set_ylabel(r"Suboptimality Gap $\tau - \tau^*_{\{3,4\}}$ (log)")
-    ax1.set_title(r"(a) 25-Seed Stability on $\mathcal{F}_5^{\{3,4\}}$ (5D)")
-    ax1.legend(loc="lower right", fontsize=7.2, frameon=True)
+    ax1.set_title(r"(a) 25-Seed Equal-Budget Stability on $\mathcal{F}_5^{\{3,4\}}$")
+    ax1.legend(loc="upper right", fontsize=7.2, frameon=True)
 
     # Panel B: Epigraph bisection convergence on F1 and F5
     hist_f1 = np.array(stab["ellipsoid_f1_convergence_history"], dtype=float)
@@ -242,33 +242,42 @@ def write_summary_tables(opt: dict, certs: dict, stab: dict, audit: dict) -> Non
         "SODA06_Thm4.1_published", "SODA06_Thm4.1_F1_opt",
         "SODA06_Thm4.2_published", "SODA06_Thm4.2_F1_D7_concave",
         "SODA06_Thm4.2_F2_D7_nonconcave", "SODA06_Thm4.2_F3_D8_extended",
-        "SODA06_Thm4.2_F4_D7_allow_w12", "SODA06_Thm4.2_F5_E34_round6",
-        "SODA06_Thm4.2_F5_E34_opt",
+        "SODA06_Thm4.2_F4_D7_allow_w12", "SODA06_Thm4.2_F5_eps0_ablation",
+        "SODA06_Thm4.2_F5_E34_round6", "SODA06_Thm4.2_F5_E34_opt",
         "JACM09_Thm4_published", "JACM09_Thm4_F1_opt",
         "JACM09_Thm5_published", "JACM09_Thm5_F1_D7_concave",
         "JACM09_Thm5_F2_D7_nonconcave", "JACM09_Thm5_F3_D8_extended",
         "JACM09_Thm5_F4_D7_allow_w12", "JACM09_Thm5_F5_E34_opt",
     ]:
+        if k not in opt:
+            continue
         rec = opt[k]
         lines.append(f"{k:34s} | base={rec['base']:.10f} | exp={rec['exponent']:.8f} | w={[round(v, 6) for v in rec['weights']]}")
     lines.append("")
     for ck, cv in certs.items():
         dg = cv.get("dual_directional_dg_deps_at_0", None)
         dg_str = f" | dg/deps={dg:+.6f}" if dg is not None else ""
-        L_lb = cv.get("direct_L_at_tau_lb", 0.0)
+        L_lo = cv.get("interval_L_lo", "")[:18]
+        rat = cv.get("certified_lower_bound_rational", "")
+        stat_hi = cv.get("interval_stat_l1_hi", "")[:14]
         lines.append(
-            f"CERT {ck:20s} | tau_LB={cv['certified_lower_bound_base']:.10f} | L(tau_LB)={L_lb:.12f} | stat_linf={cv['stationarity_linf']:.2e} | valid={cv['valid']}{dg_str}"
+            f"CERT {ck:20s} | tau_LB={cv['certified_lower_bound_base']:.10f} ({rat}) | L_lo={L_lo} | stat_l1_hi={stat_hi} | valid={cv['valid']}{dg_str}"
         )
     lines.append("")
     for fam in ("f1_summary", "f5_summary"):
         lines.append(f"STABILITY {fam}:")
         for m, s in stab[fam].items():
             extra = f" | beat_F1={s['beat_f1_barrier_count']}/25" if "beat_f1_barrier_count" in s else ""
-            lines.append(f"  {m:22s} | min={s['min_base']:.8f} | med={s['median_base']:.8f} | max={s['max_base']:.8f} | hit={s['success_within_1e5']}/25{extra}")
+            lines.append(
+                f"  {m:22s} | min={s['min_base']:.8f} | med={s['median_base']:.8f} | max={s['max_base']:.8f} | "
+                f"hit={s['success_within_1e5']}/25{extra} | evals={s['mean_evals']:.0f} | t={s['mean_wall_time_sec']:.2f}s"
+            )
     lines.append(
         f"\nAUDIT round6 passed={audit['round6_cert_audit']['passed']} scalars={audit['round6_cert_audit']['total_scalar_inequalities']} min_slack={audit['round6_cert_audit']['min_slack']:.6f}"
     )
     lines.append(f"MONTE_CARLO passed={audit['monte_carlo_1000_graphs']['passed']} stats={audit['monte_carlo_1000_graphs']['stats']}")
+    if "counterexample_g2" in audit:
+        lines.append(f"COUNTEREXAMPLE_G2 {audit['counterexample_g2']}")
     (RES_DIR / "tables_summary.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

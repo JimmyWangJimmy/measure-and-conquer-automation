@@ -6,6 +6,7 @@ SODA06_Thm4.2_F1_D7_concave        | base=1.2202038557 | exp=0.28712219 | w=[0.5
 SODA06_Thm4.2_F2_D7_nonconcave     | base=1.2202038557 | exp=0.28712219 | w=[0.512374, 0.777944, 0.922779, 0.984111]
 SODA06_Thm4.2_F3_D8_extended       | base=1.2202038557 | exp=0.28712219 | w=[0.512374, 0.777944, 0.922779, 0.984111, 1.0]
 SODA06_Thm4.2_F4_D7_allow_w12      | base=1.2202038557 | exp=0.28712219 | w=[-0.0, 0.0, 0.512374, 0.777944, 0.922779, 0.984111]
+SODA06_Thm4.2_F5_eps0_ablation     | base=1.2202038557 | exp=0.28712219 | w=[0.512374, 0.777944, 0.922779, 0.984111, 0.0]
 SODA06_Thm4.2_F5_E34_round6        | base=1.2201946651 | exp=0.28711133 | w=[0.512503, 0.777327, 0.922742, 0.984098, 0.000426]
 SODA06_Thm4.2_F5_E34_opt           | base=1.2201943835 | exp=0.28711100 | w=[0.512503, 0.777327, 0.922742, 0.984098, 0.000426]
 JACM09_Thm4_published              | base=1.2260461495 | exp=0.29401328 | w=[0.620196, 0.853632, 0.954402, 0.99328]
@@ -17,21 +18,22 @@ JACM09_Thm5_F3_D8_extended         | base=1.2192873136 | exp=0.28603812 | w=[0.5
 JACM09_Thm5_F4_D7_allow_w12        | base=1.2192873136 | exp=0.28603812 | w=[-0.0, -0.0, 0.545348, 0.811098, 0.933336, 0.985228]
 JACM09_Thm5_F5_E34_opt             | base=1.2192873136 | exp=0.28603812 | w=[0.545348, 0.811098, 0.933336, 0.985228, 0.0]
 
-CERT SODA06_Thm4.2_F1     | tau_LB=1.2202038557 | L(tau_LB)=1.000000000001 | stat_linf=3.09e-17 | valid=True | dg/deps=-0.051689
-CERT SODA06_Thm4.2_F5_E34 | tau_LB=1.2201943835 | L(tau_LB)=1.000000000001 | stat_linf=5.77e-17 | valid=True
-CERT JACM09_Thm5_F1       | tau_LB=1.2192873136 | L(tau_LB)=1.000000000001 | stat_linf=6.61e-17 | valid=True | dg/deps=+0.226632
-CERT SODA06_Thm4.1_F1     | tau_LB=1.2292902209 | L(tau_LB)=1.000000000001 | stat_linf=6.10e-17 | valid=True
+CERT SODA06_Thm4.2_F1     | tau_LB=1.2202038500 (24404077/20000000) | L_lo=1.000000010870325 | stat_l1_hi=2.407e-9 | valid=True | dg/deps=-0.051689
+CERT SODA06_Thm4.2_F5_E34 | tau_LB=1.2201943800 (61009719/50000000) | L_lo=1.000000006049929 | stat_l1_hi=2.095e-9 | valid=True
+CERT JACM09_Thm5_F1       | tau_LB=1.2192873100 (121928731/100000000) | L_lo=1.000000007180829 | stat_l1_hi=1.393e-9 | valid=True | dg/deps=+0.226632
+CERT SODA06_Thm4.1_F1     | tau_LB=1.2292902100 (122929021/100000000) | L_lo=1.000000021688926 | stat_l1_hi=2.484e-9 | valid=True
 
 STABILITY f1_summary:
-  quasiconvex_ellipsoid  | min=1.22020386 | med=1.22020386 | max=1.22020386 | hit=25/25
-  pattern_search         | min=1.22020412 | med=1.22192843 | max=1.23029133 | hit=2/25
-  nelder_mead            | min=1.22026896 | med=1.22129703 | max=1.23205463 | hit=0/25
-  differential_evolution | min=1.22027712 | med=1.22052023 | max=1.23205463 | hit=0/25
+  quasiconvex_ellipsoid  | min=1.22020386 | med=1.22020386 | max=1.22020386 | hit=25/25 | evals=21234 | t=4.49s
+  pattern_search         | min=1.22020395 | med=1.22020415 | max=1.22021888 | hit=24/25 | evals=13591 | t=4.49s
+  nelder_mead            | min=1.22020386 | med=1.22020386 | max=1.22020495 | hit=25/25 | evals=13002 | t=4.49s
+  differential_evolution | min=1.22020386 | med=1.22020386 | max=1.22622843 | hit=24/25 | evals=13436 | t=4.49s
 STABILITY f5_summary:
-  quasiconvex_ellipsoid  | min=1.22019438 | med=1.22019438 | max=1.22019438 | hit=25/25 | beat_F1=25/25
-  pattern_search         | min=1.22019507 | med=1.22213804 | max=1.22860304 | hit=3/25 | beat_F1=3/25
-  nelder_mead            | min=1.22020256 | med=1.22178435 | max=1.24107480 | hit=0/25 | beat_F1=1/25
-  differential_evolution | min=1.22020088 | med=1.22022112 | max=1.24629615 | hit=0/25 | beat_F1=1/25
+  quasiconvex_ellipsoid  | min=1.22019438 | med=1.22019438 | max=1.22019438 | hit=25/25 | beat_F1=25/25 | evals=34779 | t=0.92s
+  pattern_search         | min=1.22019442 | med=1.22019801 | max=1.22079132 | hit=9/25 | beat_F1=16/25 | evals=15137 | t=0.92s
+  nelder_mead            | min=1.22019458 | med=1.22019780 | max=1.22021906 | hit=8/25 | beat_F1=22/25 | evals=14369 | t=0.92s
+  differential_evolution | min=1.22019438 | med=1.22019438 | max=1.22019450 | hit=25/25 | beat_F1=25/25 | evals=13705 | t=0.92s
 
 AUDIT round6 passed=True scalars=117 min_slack=0.000000
 MONTE_CARLO passed=True stats={'n_graphs': 1000.0, 'max_mu_over_n': 1.0, 'min_edge_deletion_drop': 0.0, 'min_vertex_deletion_drop': 0.0, 'min_deg2_folding_drop_all': -1.7763568394002505e-15, 'min_deg2_folding_drop_a2': -1.7763568394002505e-15, 'n_deg2_foldings_tested': 1535.0, 'n_deg2_foldings_a2_tested': 566.0, 'g1_repaired_drop_v': 0.0, 'g1_repaired_drop_u1': 0.0, 'g1_unrepaired_w2_zero_drop_v': -0.00042600000000092564, 'g1_unrepaired_w2_zero_drop_u1': -0.00042600000000092564}
+COUNTEREXAMPLE_G2 {'fgk_soda06_published': {'n_vertices': 32, 'n_edges': 90, 'min_degree': 3, 'dominance_free': True, 'z_degs_before': [3, 3, 3, 3, 3, 3], 'z_degs_after': [4, 4, 4, 4, 4, 4], 'mu_before': 27.4987, 'mu_after': 28.5434, 'delta_mu': 1.0446999999999989}, 'f5_round6': {'n_vertices': 32, 'n_edges': 90, 'min_degree': 3, 'dominance_free': True, 'z_degs_before': [3, 3, 3, 3, 3, 3], 'z_degs_after': [4, 4, 4, 4, 4, 4], 'mu_before': 27.485311, 'mu_after': 28.536746, 'delta_mu': 1.0514350000000015}}

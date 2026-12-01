@@ -3,10 +3,25 @@
     "family_name": "SODA06_Thm4.2_F1",
     "primal_base": 1.2202038557374006,
     "primal_exponent": 0.28712219458545873,
-    "certified_lower_bound_base": 1.2202038557369472,
-    "certified_lower_bound_exponent": 0.28712219458492266,
-    "direct_L_at_tau_lb": 1.000000000001,
-    "direct_stat_l1_at_tau_lb": 5.466717796244336e-17,
+    "certified_lower_bound_base": 1.22020385,
+    "certified_lower_bound_exponent": 0.28712218780190424,
+    "certified_lower_bound_rational": "24404077/20000000",
+    "rational_witness_x": [
+      "5123737661/10000000000",
+      "1944858859/2500000000",
+      "9227788651/10000000000",
+      "4920556639/5000000000"
+    ],
+    "rational_multipliers_num": [
+      294526364,
+      251928349,
+      196899946,
+      207905627,
+      48739714
+    ],
+    "rational_multipliers_den": 1000000000,
+    "interval_L_lo": "1.000000010870325",
+    "interval_stat_l1_hi": "2.407e-9",
     "active_labels": [
       "d=7 m=(0, 0, 0, 0, 7) p=(8, 0, 0, 0, 0, 0, 0)",
       "d=6 m=(0, 0, 0, 6) p=(6, 0, 0, 0, 0, 0)",
@@ -36,25 +51,42 @@
       0.9999999999999394
     ],
     "multipliers": [
-      0.29452636192476694,
-      0.25192834908039735,
-      0.19689994663226631,
-      0.20790562712189295,
-      0.048739715240676496
+      0.294526364,
+      0.251928349,
+      0.196899946,
+      0.207905627,
+      0.048739714
     ],
     "stationarity_linf": 3.089557339662986e-17,
     "stationarity_l1": 3.895491868103428e-17,
     "valid": true,
-    "dual_directional_dg_deps_at_0": -0.0516889392415502
+    "dual_directional_dg_deps_at_0": -0.051688940311170724
   },
   "SODA06_Thm4.2_F5_E34": {
     "family_name": "SODA06_Thm4.2_F5_E34",
     "primal_base": 1.220194383512986,
     "primal_exponent": 0.2871109951582756,
-    "certified_lower_bound_base": 1.2201943835125335,
-    "certified_lower_bound_exponent": 0.2871109951577405,
-    "direct_L_at_tau_lb": 1.0000000000010005,
-    "direct_stat_l1_at_tau_lb": 1.0329812313312575e-16,
+    "certified_lower_bound_base": 1.22019438,
+    "certified_lower_bound_exponent": 0.28711099100470155,
+    "certified_lower_bound_rational": "61009719/50000000",
+    "rational_witness_x": [
+      "5125034039/10000000000",
+      "3886634037/5000000000",
+      "9227419919/10000000000",
+      "9840977631/10000000000",
+      "4256279/10000000000"
+    ],
+    "rational_multipliers_num": [
+      295093382,
+      252411635,
+      197215840,
+      147404367,
+      70108915,
+      37765861
+    ],
+    "rational_multipliers_den": 1000000000,
+    "interval_L_lo": "1.000000006049929",
+    "interval_stat_l1_hi": "2.095e-9",
     "active_labels": [
       "d=7 m=(0,0,0,0,7) pd=0 pdm1=0",
       "d=6 m=(0,0,0,6) pd=0 pdm1=0",
@@ -88,12 +120,12 @@
       0.9999999999998892
     ],
     "multipliers": [
-      0.2950933811857977,
-      0.2524116352755032,
-      0.19721584011573992,
-      0.1474043642381642,
-      0.07010891812011595,
-      0.03776586106467903
+      0.295093382,
+      0.252411635,
+      0.19721584,
+      0.147404367,
+      0.070108915,
+      0.037765861
     ],
     "stationarity_linf": 5.771917981894163e-17,
     "stationarity_l1": 6.98534784086924e-17,
@@ -103,10 +135,25 @@
     "family_name": "JACM09_Thm5_F1",
     "primal_base": 1.21928731362149,
     "primal_exponent": 0.28603812357572006,
-    "certified_lower_bound_base": 1.2192873136210247,
-    "certified_lower_bound_exponent": 0.28603812357516967,
-    "direct_L_at_tau_lb": 1.0000000000010005,
-    "direct_stat_l1_at_tau_lb": 9.292302982519746e-17,
+    "certified_lower_bound_base": 1.21928731,
+    "certified_lower_bound_exponent": 0.28603811929067124,
+    "certified_lower_bound_rational": "121928731/100000000",
+    "rational_witness_x": [
+      "2726738513/5000000000",
+      "4055491497/5000000000",
+      "1866672633/2000000000",
+      "2463070419/2500000000"
+    ],
+    "rational_multipliers_num": [
+      248755961,
+      268498534,
+      204590653,
+      140273345,
+      137881507
+    ],
+    "rational_multipliers_den": 1000000000,
+    "interval_L_lo": "1.000000007180829",
+    "interval_stat_l1_hi": "1.393e-9",
     "active_labels": [
       "d=6 M=0 m=(0, 0, 0, 6) in=10 out=10",
       "d=7 M=0 m=(0, 0, 0, 0, 7) in=14 out=14",
@@ -136,25 +183,40 @@
       0.9999999999998344
     ],
     "multipliers": [
-      0.248755960968514,
-      0.2684985334666866,
-      0.2045906531909,
-      0.14027334563661573,
-      0.13788150673728358
+      0.248755961,
+      0.268498534,
+      0.204590653,
+      0.140273345,
+      0.137881507
     ],
     "stationarity_linf": 6.607352517810262e-17,
     "stationarity_l1": 1.0696997531843418e-16,
     "valid": true,
-    "dual_directional_dg_deps_at_0": 0.2266323964362403
+    "dual_directional_dg_deps_at_0": 0.22663239643980465
   },
   "SODA06_Thm4.1_F1": {
     "family_name": "SODA06_Thm4.1_F1",
     "primal_base": 1.2292902209266303,
     "primal_exponent": 0.2978255592114865,
-    "certified_lower_bound_base": 1.2292902209261412,
-    "certified_lower_bound_exponent": 0.29782555921091247,
-    "direct_L_at_tau_lb": 1.000000000001,
-    "direct_stat_l1_at_tau_lb": 9.496663463540565e-17,
+    "certified_lower_bound_base": 1.22929021,
+    "certified_lower_bound_exponent": 0.29782554638799286,
+    "certified_lower_bound_rational": "122929021/100000000",
+    "rational_witness_x": [
+      "1399029243/2500000000",
+      "262659871/312500000",
+      "2390458073/2500000000",
+      "4981915033/5000000000"
+    ],
+    "rational_multipliers_num": [
+      291316898,
+      244137521,
+      199090964,
+      199090964,
+      66363653
+    ],
+    "rational_multipliers_den": 1000000000,
+    "interval_L_lo": "1.000000021688926",
+    "interval_stat_l1_hi": "2.484e-9",
     "active_labels": [
       "d=7 m=(0, 0, 0, 0, 7) p=(7, 0, 0, 0, 0, 0, 0)",
       "d=6 m=(0, 0, 0, 6) p=(6, 0, 0, 0, 0, 0)",
@@ -184,11 +246,11 @@
       0.9999999999998643
     ],
     "multipliers": [
-      0.2913168942872435,
-      0.24413751973850112,
-      0.19909096541753363,
-      0.19909096541753443,
-      0.06636365513918722
+      0.291316898,
+      0.244137521,
+      0.199090964,
+      0.199090964,
+      0.066363653
     ],
     "stationarity_linf": 6.104017819463055e-17,
     "stationarity_l1": 1.0243804092600778e-16,

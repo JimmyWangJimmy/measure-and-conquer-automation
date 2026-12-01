@@ -45,7 +45,12 @@ from src.optimizers import (
     pattern_search,
     quasiconvex_ellipsoid,
 )
-from src.soundness import audit_soda06_edge34_measure, monte_carlo_graph_stress_test
+from src.soundness import (
+    audit_soda06_edge34_measure,
+    monte_carlo_graph_stress_test,
+    verify_counterexample_g1,
+    verify_counterexample_g2,
+)
 
 
 def _fmt_rec(r) -> Dict[str, Any]:
@@ -131,8 +136,32 @@ def run_family_optimizations() -> Dict[str, Any]:
         }
         print(f"  {name:32s}: base={rep.max_base:.10f} (2^{rep.max_exponent:.8f}n), recs={rep.num_recurrences}, t={res.wall_time_sec:.2f}s")
 
-    # --- C. FGK SODA 2006 Theorem 4.2 Family F5 ({3,4}-edge-weighted) ---
+    # --- C. FGK SODA 2006 Theorem 4.2 Family F5 ({3,4}-edge-weighted) + eps=0 ablation ---
     an_e34 = FGKSoda2006Edge34Analyzer()
+
+    # Ablation control: optimize over F5's finer 6,419-recurrence case split with eps = 0 fixed
+    def _eval_e34_eps0(w4vec: np.ndarray, base: float):
+        v, g, lbl = an_e34.eval_epigraph_and_grad(np.append(w4vec, 0.0), base)
+        return v, g[:4], lbl
+
+    res_e34_eps0 = quasiconvex_ellipsoid(
+        _eval_e34_eps0,
+        np.array(SODA06_THM42_WEIGHTS),
+        lo_base=1.215, hi_base=1.225, bisect_steps=38, max_ellipsoid_iters=2500,
+    )
+    rep_e34_eps0 = an_e34.evaluate_full(np.append(res_e34_eps0.best_x, 0.0), top_k=6)
+    out["SODA06_Thm4.2_F5_eps0_ablation"] = {
+        "weights": [float(v) for v in res_e34_eps0.best_x] + [0.0],
+        "base": rep_e34_eps0.max_base,
+        "exponent": rep_e34_eps0.max_exponent,
+        "sound": rep_e34_eps0.sound,
+        "num_recurrences": rep_e34_eps0.num_recurrences,
+        "evaluations": res_e34_eps0.evaluations,
+        "wall_time_sec": res_e34_eps0.wall_time_sec,
+        "worst": _fmt_rec(rep_e34_eps0.worst_recurrence),
+    }
+    print(f"  SODA06_Thm4.2_F5_eps0_ablation  : base={rep_e34_eps0.max_base:.10f} (2^{rep_e34_eps0.max_exponent:.8f}n), recs={rep_e34_eps0.num_recurrences}")
+
     res_e34 = quasiconvex_ellipsoid(
         an_e34.eval_epigraph_and_grad,
         np.array([0.5124, 0.7775, 0.9227, 0.9841, 0.0004]),
@@ -334,7 +363,7 @@ def run_certificates(opt_results: Dict[str, Any]) -> Dict[str, Any]:
     d_s1 = asdict(c_s1)
     d_s1["dual_directional_dg_deps_at_0"] = float(soda_dg_deps)
     certs["SODA06_Thm4.2_F1"] = d_s1
-    print(f"  SODA06 F1 : valid={c_s1.valid}, tau_LB={c_s1.certified_lower_bound_base:.10f}, stat_linf={c_s1.stationarity_linf:.2e}, dg/deps={soda_dg_deps:+.6f}")
+    print(f"  SODA06 F1 : valid={c_s1.valid}, tau_LB={c_s1.certified_lower_bound_base:.10f} ({c_s1.certified_lower_bound_rational}), L_lo={c_s1.interval_L_lo[:16]}, dg/deps={soda_dg_deps:+.6f}")
 
     # 2. SODA 2006 Thm 4.2 F5 ({3,4}-edge-weighted)
     an_e34 = FGKSoda2006Edge34Analyzer()
@@ -343,7 +372,7 @@ def run_certificates(opt_results: Dict[str, Any]) -> Dict[str, Any]:
     act_e34 = an_e34.get_active_gradients(x_e34, b_e34, slack_tol=2e-4)
     c_e34 = compute_kkt_certificate("SODA06_Thm4.2_F5_E34", x_e34, b_e34, act_e34)
     certs["SODA06_Thm4.2_F5_E34"] = asdict(c_e34)
-    print(f"  SODA06 F5 : valid={c_e34.valid}, tau_LB={c_e34.certified_lower_bound_base:.10f}, stat_linf={c_e34.stationarity_linf:.2e}, active={len(c_e34.active_labels)}")
+    print(f"  SODA06 F5 : valid={c_e34.valid}, tau_LB={c_e34.certified_lower_bound_base:.10f} ({c_e34.certified_lower_bound_rational}), L_lo={c_e34.interval_L_lo[:16]}, active={len(c_e34.active_labels)}")
 
     # 3. JACM 2009 Thm 5 F1 (Degree-only barrier + global proof that eps* = 0!)
     an_j5 = FGKJacm2009DegreeAnalyzer(D=7, refined=True, require_concave=True)
@@ -367,7 +396,7 @@ def run_certificates(opt_results: Dict[str, Any]) -> Dict[str, Any]:
     d_j5 = asdict(c_j5)
     d_j5["dual_directional_dg_deps_at_0"] = float(jacm_dg_deps)
     certs["JACM09_Thm5_F1"] = d_j5
-    print(f"  JACM09 F1 : valid={c_j5.valid}, tau_LB={c_j5.certified_lower_bound_base:.10f}, stat_linf={c_j5.stationarity_linf:.2e}, dg/deps={jacm_dg_deps:+.6f}")
+    print(f"  JACM09 F1 : valid={c_j5.valid}, tau_LB={c_j5.certified_lower_bound_base:.10f} ({c_j5.certified_lower_bound_rational}), L_lo={c_j5.interval_L_lo[:16]}, dg/deps={jacm_dg_deps:+.6f}")
 
     # 4. SODA 2006 Thm 4.1 F1
     an_s41 = FGKSoda2006DegreeAnalyzer(D=7, refined=False, require_concave=True)
@@ -376,7 +405,7 @@ def run_certificates(opt_results: Dict[str, Any]) -> Dict[str, Any]:
     act_s41 = an_s41.get_active_gradients(x_s41, b_s41, slack_tol=2e-4)
     c_s41 = compute_kkt_certificate("SODA06_Thm4.1_F1", x_s41, b_s41, act_s41)
     certs["SODA06_Thm4.1_F1"] = asdict(c_s41)
-    print(f"  SODA06 4.1: valid={c_s41.valid}, tau_LB={c_s41.certified_lower_bound_base:.10f}, stat_linf={c_s41.stationarity_linf:.2e}")
+    print(f"  SODA06 4.1: valid={c_s41.valid}, tau_LB={c_s41.certified_lower_bound_base:.10f} ({c_s41.certified_lower_bound_rational}), L_lo={c_s41.interval_L_lo[:16]}")
 
     return certs
 
@@ -389,6 +418,10 @@ def run_soundness_audits(opt_results: Dict[str, Any]) -> Dict[str, Any]:
     audit_opt = audit_soda06_edge34_measure(*x_opt)
     audit_r6 = audit_soda06_edge34_measure(*x_r6)
     mc_ok, mc_stats = monte_carlo_graph_stress_test(*x_r6, n_graphs=1000, seed=2026)
+    g1_unrepaired = verify_counterexample_g1(0.0, *x_r6)
+    g1_repaired = verify_counterexample_g1(0.5 * x_r6[4], *x_r6)
+    g2_soda_pub = verify_counterexample_g2(0.0, *SODA06_THM42_WEIGHTS, 0.0)
+    g2_f5_r6 = verify_counterexample_g2(0.5 * x_r6[4], *x_r6)
 
     print(f"  Audit (exact opt) : passed={audit_opt.passed}, scalars={audit_opt.total_scalar_inequalities}, min_slack={audit_opt.min_slack:.6f} ({audit_opt.bottleneck_check})")
     print(f"  Audit (6-dec cert): passed={audit_r6.passed}, scalars={audit_r6.total_scalar_inequalities}, min_slack={audit_r6.min_slack:.6f} ({audit_r6.bottleneck_check})")
@@ -397,11 +430,17 @@ def run_soundness_audits(opt_results: Dict[str, Any]) -> Dict[str, Any]:
         f"min_fold2_all={mc_stats['min_deg2_folding_drop_all']:.6f}, "
         f"fold2_all={int(mc_stats['n_deg2_foldings_tested'])}, fold2_a2={int(mc_stats['n_deg2_foldings_a2_tested'])}"
     )
+    print(
+        f"  Counterexample G_2 (32v, 90e, deg>=3, dom-free): FGK pub delta_mu={g2_soda_pub['delta_mu']:+.6f}, "
+        f"F5 round6 delta_mu={g2_f5_r6['delta_mu']:+.6f}"
+    )
 
     return {
         "exact_opt_audit": asdict(audit_opt),
         "round6_cert_audit": asdict(audit_r6),
         "monte_carlo_1000_graphs": {"passed": bool(mc_ok), "stats": mc_stats},
+        "counterexample_g1": {"unrepaired_w2_zero": g1_unrepaired, "repaired_w2_half_eps": g1_repaired},
+        "counterexample_g2": {"fgk_soda06_published": g2_soda_pub, "f5_round6": g2_f5_r6},
     }
 
 
@@ -457,38 +496,41 @@ def run_stability_benchmarks(opt_results: Dict[str, Any], n_seeds: int = 25) -> 
     ellipsoid_f1_trace: List[float] = []
 
     for seed, x0 in enumerate(f1_starts):
-        # 1. Quasiconvex Ellipsoid
+        # 1. Quasiconvex Ellipsoid (sets the per-seed matched wall-clock budget)
         r_el = quasiconvex_ellipsoid(
-            an_f1.eval_epigraph_and_grad, x0, lo_base=1.215, hi_base=1.225, bisect_steps=34,
-            max_ellipsoid_iters=1800, init_radius=0.25,
+            an_f1.eval_epigraph_and_grad, x0, lo_base=1.215, hi_base=1.225, bisect_steps=32,
+            max_ellipsoid_iters=1400, init_radius=0.25,
         )
         b_el, _ = an_f1.eval_max_base_exact(r_el.best_x)
+        budget_f1 = r_el.wall_time_sec
         f1_runs["quasiconvex_ellipsoid"].append({
             "seed": seed, "base": float(b_el), "evaluations": r_el.evaluations, "wall_time_sec": r_el.wall_time_sec
         })
         if seed == 0:
             ellipsoid_f1_trace = [float(v) for v in r_el.history]
 
-        # 2. Adaptive Pattern Search
+        # 2. Adaptive Pattern Search (matched wall-clock budget, multi-restart if stalled)
         r_ps = pattern_search(
-            an_f1.eval_max_base_exact, x0, f1_bounds, init_step=0.025, min_step=1e-6, n_random_dirs=16, seed=seed,
+            an_f1.eval_max_base_exact, x0, f1_bounds, init_step=0.025, min_step=1e-6,
+            n_random_dirs=16, seed=seed, time_budget_sec=budget_f1,
         )
         f1_runs["pattern_search"].append({
             "seed": seed, "base": float(r_ps.best_base), "evaluations": r_ps.evaluations, "wall_time_sec": r_ps.wall_time_sec
         })
 
-        # 3. Nelder-Mead Simplex
+        # 3. Nelder-Mead Simplex (matched wall-clock budget, multi-restart if stalled)
         r_nm = nelder_mead(
-            an_f1.eval_max_base_exact, x0, f1_bounds, init_scale=0.018, max_iters=450, tol=1e-9,
+            an_f1.eval_max_base_exact, x0, f1_bounds, init_scale=0.018, max_iters=600,
+            tol=1e-10, seed=seed, time_budget_sec=budget_f1,
         )
         f1_runs["nelder_mead"].append({
             "seed": seed, "base": float(r_nm.best_base), "evaluations": r_nm.evaluations, "wall_time_sec": r_nm.wall_time_sec
         })
 
-        # 4. Differential Evolution
+        # 4. Differential Evolution (matched wall-clock budget, monotone degree-weight init)
         r_de = differential_evolution(
-            an_f1.eval_max_base_exact, f1_bounds, pop_size=16, generations=40, seed=100 + seed,
-            seed_population=[x0],
+            an_f1.eval_max_base_exact, f1_bounds, pop_size=24, generations=10000, seed=100 + seed,
+            seed_population=[x0], sort_prefix_dims=4, time_budget_sec=budget_f1,
         )
         f1_runs["differential_evolution"].append({
             "seed": seed, "base": float(r_de.best_base), "evaluations": r_de.evaluations, "wall_time_sec": r_de.wall_time_sec
@@ -498,7 +540,7 @@ def run_stability_benchmarks(opt_results: Dict[str, Any], n_seeds: int = 25) -> 
     for m, s in f1_summary.items():
         print(f"  F1 {m:22s}: min={s['min_base']:.8f}, med={s['median_base']:.8f}, max={s['max_base']:.8f}, hit@1e-5={s['success_within_1e5']}/{n_seeds}, evals={s['mean_evals']:.0f}, t={s['mean_wall_time_sec']:.2f}s")
 
-    # Now 25-seed stability on F5 ({3,4}-edge-weighted, 5D sharp KKT cone!)
+    # Now 25-seed matched-budget stability on F5 ({3,4}-edge-weighted, 5D sharp KKT cone!)
     an_f5 = FGKSoda2006Edge34Analyzer()
     target_f5 = float(opt_results["SODA06_Thm4.2_F5_E34_opt"]["base"])
     barrier_f1 = target_f1
@@ -517,6 +559,7 @@ def run_stability_benchmarks(opt_results: Dict[str, Any], n_seeds: int = 25) -> 
             max_ellipsoid_iters=2500, init_radius=0.20,
         )
         rep_el = an_f5.evaluate_full(r_el.best_x, top_k=1)
+        budget_f5 = r_el.wall_time_sec
         f5_runs["quasiconvex_ellipsoid"].append({
             "seed": seed, "base": float(rep_el.max_base), "eps": float(r_el.best_x[4]),
             "beat_f1_barrier": bool(rep_el.max_base < barrier_f1 - 1e-6),
@@ -524,7 +567,8 @@ def run_stability_benchmarks(opt_results: Dict[str, Any], n_seeds: int = 25) -> 
         })
 
         r_ps = pattern_search(
-            an_f5.eval_max_base_fast, x0, f5_bounds, init_step=0.015, min_step=1e-7, n_random_dirs=20, seed=seed,
+            an_f5.eval_max_base_fast, x0, f5_bounds, init_step=0.015, min_step=1e-7,
+            n_random_dirs=20, seed=seed, time_budget_sec=budget_f5,
         )
         f5_runs["pattern_search"].append({
             "seed": seed, "base": float(r_ps.best_base), "eps": float(r_ps.best_x[4]),
@@ -533,7 +577,8 @@ def run_stability_benchmarks(opt_results: Dict[str, Any], n_seeds: int = 25) -> 
         })
 
         r_nm = nelder_mead(
-            an_f5.eval_max_base_fast, x0, f5_bounds, init_scale=0.012, max_iters=600, tol=1e-10,
+            an_f5.eval_max_base_fast, x0, f5_bounds, init_scale=0.012, max_iters=800,
+            tol=1e-10, seed=seed, time_budget_sec=budget_f5,
         )
         f5_runs["nelder_mead"].append({
             "seed": seed, "base": float(r_nm.best_base), "eps": float(r_nm.best_x[4]),
@@ -542,8 +587,8 @@ def run_stability_benchmarks(opt_results: Dict[str, Any], n_seeds: int = 25) -> 
         })
 
         r_de = differential_evolution(
-            an_f5.eval_max_base_fast, f5_bounds, pop_size=24, generations=80, seed=200 + seed,
-            seed_population=[x0],
+            an_f5.eval_max_base_fast, f5_bounds, pop_size=24, generations=10000, seed=200 + seed,
+            seed_population=[x0], sort_prefix_dims=4, time_budget_sec=budget_f5,
         )
         f5_runs["differential_evolution"].append({
             "seed": seed, "base": float(r_de.best_base), "eps": float(r_de.best_x[4]),
@@ -557,7 +602,7 @@ def run_stability_benchmarks(opt_results: Dict[str, Any], n_seeds: int = 25) -> 
         s["beat_f1_barrier_count"] = int(sum(1 for r in runs if r["beat_f1_barrier"]))
         s["beat_f1_barrier_rate"] = float(s["beat_f1_barrier_count"] / len(runs))
         f5_summary[m] = s
-        print(f"  F5 {m:22s}: min={s['min_base']:.8f}, med={s['median_base']:.8f}, beat_F1={s['beat_f1_barrier_count']}/{n_seeds}, hit@2e-6={s['success_within_1e5']}/{n_seeds}")
+        print(f"  F5 {m:22s}: min={s['min_base']:.8f}, med={s['median_base']:.8f}, beat_F1={s['beat_f1_barrier_count']}/{n_seeds}, hit@2e-6={s['success_within_1e5']}/{n_seeds}, evals={s['mean_evals']:.0f}, t={s['mean_wall_time_sec']:.2f}s")
 
     return {
         "n_seeds": n_seeds,

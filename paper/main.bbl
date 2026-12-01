@@ -23,13 +23,13 @@ David Eppstein.
   backtracking algorithms.
 \newblock {\em ACM Transactions on Algorithms}, 2(4):492--509, 2006.
 
-\bibitem{FedinKulikov2006}
+\bibitem{FedinKulikov2004}
 Sergey~S. Fedin and Alexander~S. Kulikov.
 \newblock Automated proofs of upper bounds on the running time of splitting
   algorithms.
-\newblock In {\em Proceedings of the 2nd International Workshop on
-  Parameterized and Exact Computation (IWPEC 2006)}, volume 4169 of {\em LNCS},
-  pages 248--259. Springer, 2006.
+\newblock In {\em Proceedings of the First International Workshop on
+  Parameterized and Exact Computation (IWPEC 2004)}, volume 3162 of {\em LNCS},
+  pages 248--259. Springer, 2004.
 
 \bibitem{FGK06soda}
 Fedor~V. Fomin, Fabrizio Grandoni, and Dieter Kratsch.
@@ -51,9 +51,9 @@ Fedor~V. Fomin and Dieter Kratsch.
 
 \bibitem{GaspersSorkin2012}
 Serge Gaspers and Gregory~B. Sorkin.
-\newblock A totally polynomial-time algorithm for {Max 2-CSP} and improved
-  bounds for {Max 2-SAT}.
-\newblock {\em Journal of Discrete Algorithms}, 12:1--18, 2012.
+\newblock A universally fastest algorithm for {Max 2-Sat}, {Max 2-CSP}, and
+  everything in between.
+\newblock {\em Journal of Computer and System Sciences}, 78(1):305--335, 2012.
 
 \bibitem{Gramm2003}
 Jens Gramm, Jiong Guo, Falk H{\"u}ffner, and Rolf Niedermeier.

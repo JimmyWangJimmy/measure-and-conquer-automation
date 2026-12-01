@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 import sys
 import unittest
+from decimal import Decimal
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +31,7 @@ from src.soundness import (
     audit_soda06_edge34_measure,
     monte_carlo_graph_stress_test,
     verify_counterexample_g1,
+    verify_counterexample_g2,
 )
 
 
@@ -122,6 +124,22 @@ class TestMeasureAndConquerRegression(unittest.TestCase):
         self.assertGreaterEqual(good["drop_fold_v"], -1e-12)
         self.assertGreaterEqual(good["drop_fold_u1"], -1e-12)
 
+    def test_counterexample_g2_soda2006_deg3_folding(self) -> None:
+        """Verify explicit 32-vertex dominance-free graph G_2 breaks SODA'06 deg-3 folding even at eps=0."""
+        res_pub = verify_counterexample_g2(0.0, *SODA06_THM42_WEIGHTS, 0.0)
+        self.assertEqual(res_pub["n_vertices"], 32)
+        self.assertEqual(res_pub["n_edges"], 90)
+        self.assertEqual(res_pub["min_degree"], 3)
+        self.assertTrue(res_pub["dominance_free"])
+        self.assertEqual(res_pub["z_degs_before"], [3, 3, 3, 3, 3, 3])
+        self.assertEqual(res_pub["z_degs_after"], [4, 4, 4, 4, 4, 4])
+        self.assertGreater(res_pub["delta_mu"], 1.0)
+        self.assertAlmostEqual(res_pub["delta_mu"], 1.0447, places=4)
+
+        w3, w4, w5, w6, eps = 0.512503, 0.777327, 0.922742, 0.984098, 0.000426
+        res_f5 = verify_counterexample_g2(0.5 * eps, w3, w4, w5, w6, eps)
+        self.assertGreater(res_f5["delta_mu"], 1.0)
+
     def test_edge34_strictly_improves_over_degree_only_global_opt(self) -> None:
         deg_an = FGKSoda2006DegreeAnalyzer(D=7, refined=True, require_concave=True)
         res_deg = quasiconvex_ellipsoid(
@@ -152,17 +170,19 @@ class TestMeasureAndConquerRegression(unittest.TestCase):
         mc_ok, _ = monte_carlo_graph_stress_test(*x_e34, n_graphs=200, seed=99)
         self.assertTrue(mc_ok)
 
-        # Direct supporting-hyperplane KKT dual certificates (L(tau_LB) > 1.0, zero d_min flaw!)
+        # Exact rational + 50-digit outward-rounded interval KKT dual certificates
         act_deg = deg_an.get_active_gradients(res_deg.best_x, res_deg.best_base, slack_tol=5e-4)
         cert_deg = compute_kkt_certificate("SODA06_F1", res_deg.best_x, res_deg.best_base, act_deg)
         self.assertTrue(cert_deg.valid)
-        self.assertGreater(cert_deg.direct_L_at_tau_lb, 1.0)
+        self.assertGreater(Decimal(cert_deg.interval_L_lo), Decimal(1))
+        self.assertEqual(sum(cert_deg.rational_multipliers_num), cert_deg.rational_multipliers_den)
         self.assertGreater(cert_deg.certified_lower_bound_base, rep_e34.max_base)
 
         act_e34 = e34_an.get_active_gradients(x_e34, rep_e34.max_base, slack_tol=5e-4)
         cert_e34 = compute_kkt_certificate("SODA06_F5_E34", x_e34, rep_e34.max_base, act_e34)
         self.assertTrue(cert_e34.valid)
-        self.assertGreater(cert_e34.direct_L_at_tau_lb, 1.0)
+        self.assertGreater(Decimal(cert_e34.interval_L_lo), Decimal(1))
+        self.assertEqual(sum(cert_e34.rational_multipliers_num), cert_e34.rational_multipliers_den)
 
 
 if __name__ == "__main__":
