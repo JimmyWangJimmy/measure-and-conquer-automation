@@ -51,15 +51,15 @@ Measure \& Conquer (M\&C) turns the worst-case analysis of exact exponential bra
 
 We develop a fully automated, certifiable M\&C measure-optimization and dual-verification framework and evaluate it on the classic Maximum Independent Set (MIS) branching algorithms of Fomin, Grandoni, and Kratsch (SODA 2006, $\Ostar(2^{0.288n})$; JACM 2009, $\Ostar(2^{0.287n})$). After verifying our analyzer by exactly reproducing all four published FGK benchmarks as self-check anchors, we establish four main results:
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-    \item \textbf{Certified Degree-Only Optimality Barriers:} Across the entire infinite-dimensional space $\Mdeg(\infty)$ of sound vertex-degree measures---relaxing concavity ($\F_2$), extending the saturation degree ($D=8$, $70{,}147$ recurrences, $\F_3$), and permitting $w_1, w_2 \ge 0$ ($\F_4$)---all relaxations collapse to unique Karush--Kuhn--Tucker (KKT) certified global optima: $\tau^*_{\mathrm{deg}} = 1.22020386$ ($\Ostar(2^{0.287122n})$, dual lower bound $\tau_{\mathrm{LB}} = 1.22020386$, stationarity residual $3.09 \times 10^{-17}$) on FGK SODA 2006 Theorem~4.2, and $\tau^*_{\mathrm{JACM}} = 1.21928731$ ($\Ostar(2^{0.286038n})$, residual $6.61 \times 10^{-17}$) on FGK JACM 2009 Theorem~5.
-    \item \textbf{Strict Separation via an Edge-Weighted Measure ($\F_5^{\{3,4\}}$):} Adding a single nonnegative weight $\eps$ on edges with endpoint degrees $\{3,4\}$, $\mu_{\{3,4\}}(G) = \sum_{v \in V} w_{d(v)} + \eps\,|E_{3,4}(G)|$, yields a fully sound measure on FGK SODA 2006 Theorem~4.2 achieving $\tau^*_{\{3,4\}} = 1.22019114$ ($\Ostar(2^{0.287107n})$) at $\eps^* = 0.00043290$, with a 6-decimal human-verifiable witness achieving $1.22019157$. Although small in absolute magnitude ($\Delta\tau = -7.47 \times 10^{-5}$ over FGK's published weights and $-1.27 \times 10^{-5}$ over $\Mdeg(\infty)$), this gap is \emph{strictly certified} past the entire degree-only barrier and independently verified by a 20-inequality adversarial soundness audit and a $1{,}000$-graph stress test.
-    \item \textbf{First-Order KKT Extension Diagnostic and Regime Contrast:} Evaluating the dual-weighted directional derivative $\sum_j \lambda_j \partial_\eps g_{r_j}|_{\eps=0^+}$ predicts the exact sign of edge-weighted separation across algorithms: it is strictly negative ($-0.0682 < 0$) on SODA 2006, but strictly positive ($+0.2266 > 0$) on JACM 2009, yielding a one-line global convexity proof that $\eps^* = 0$ on JACM 2009 due to replacing degree-$\le 4$ folding with degree-$2$-only folding.
-    \item \textbf{Why Derivative-Free Search Fails at KKT Ridges:} Across $25$ random initializations on the $6$-facet non-smooth KKT valley of $\F_5^{\{3,4\}}$, quasiconvex epigraph bisection with symmetrized ellipsoid cutting planes attains the global optimum on $25/25$ ($100\%$) runs, whereas Pattern Search ($4/25$), Nelder--Mead ($1/25$), and Differential Evolution ($1/25$) stall at non-smooth ridges.
+    \item \textbf{Certified Degree-Only Optimality Barriers:} Under the fixed FGK recurrence framework, across the entire infinite-dimensional space $\Mdeg(\infty)$ of sound vertex-degree measures---relaxing concavity ($\F_2$), extending the saturation degree ($D=8$, $70{,}147$ recurrences, $\F_3$), and permitting $w_1, w_2 \ge 0$ ($\F_4$)---all relaxations collapse to unique Karush--Kuhn--Tucker (KKT) certified global optima: $\tau^*_{\mathrm{deg}} = 1.22020386$ ($\Ostar(2^{0.287122n})$, directly certified supporting-hyperplane lower bound $\tau_{\mathrm{LB}} = 1.22020386$ with $L(\tau_{\mathrm{LB}}) > 1$, stationarity residual $3.09 \times 10^{-17}$) on FGK SODA 2006 Theorem~4.2, and $\tau^*_{\mathrm{JACM}} = 1.21928731$ ($\Ostar(2^{0.286038n})$, residual $6.61 \times 10^{-17}$) on FGK JACM 2009 Theorem~5.
+    \item \textbf{Strict Separation via an Edge-Weighted Measure ($\F_5^{\{3,4\}}$):} Adding a single nonnegative weight $\eps$ on edges with endpoint degrees $\{3,4\}$ paired with $w_2 = \eps/2$ (required for unconditional graph-level monotonicity of degree-$2$ folding on adjacent degree-$2$ vertices), $\mu_{\{3,4\}}(G) = \sum_{v \in V} w_{d(v)} + \eps\,|E_{3,4}(G)|$, yields on FGK SODA 2006 Theorem~4.2 an optimum of $\tau^*_{\{3,4\}} = 1.22019438$ ($\Ostar(2^{0.287111n})$) at $\eps^* = 0.00042563$, with a 6-decimal hand-verifiable witness achieving $1.22019467$. Although small in absolute magnitude ($\Delta\tau = -7.14 \times 10^{-5}$ over FGK's published weights and $-9.47 \times 10^{-6}$ over $\Mdeg(\infty)$), this gap is \emph{strictly certified} past the entire degree-only barrier and independently audited across all $117$ scalar soundness inequalities and $1{,}000$ sparse and dense test graphs ($1{,}535$ degree-$2$ foldings).
+    \item \textbf{First-Order KKT Extension Diagnostic and Regime Contrast:} Evaluating the dual-weighted directional derivative $\sum_j \lambda_j \partial_\eps g_{r_j}|_{\eps=0^+}$ predicts the exact sign of edge-weighted separation across algorithms: it is strictly negative ($-0.0517 < 0$) on SODA 2006, but strictly positive ($+0.2266 > 0$) on JACM 2009, yielding a one-line global convexity proof that $\eps^* = 0$ on JACM 2009 due to replacing degree-$\le 4$ folding with degree-$2$-only folding.
+    \item \textbf{Why Derivative-Free Search Fails at KKT Ridges:} Across $25$ random initializations on the $6$-facet non-smooth KKT valley of $\F_5^{\{3,4\}}$, quasiconvex epigraph bisection with symmetrized ellipsoid cutting planes attains the global optimum on $25/25$ ($100\%$) runs, whereas Pattern Search, Nelder--Mead, and Differential Evolution cross the degree-only barrier on only $3/25$, $1/25$, and $1/25$ runs (and reach within $2\times 10^{-6}$ of the global optimum on only $3/25$, $0/25$, and $0/25$ runs).
 \end{enumerate}
 \end{abstract}
 
 \noindent\textbf{Keywords:} Measure \& Conquer, Maximum Independent Set, Exact Exponential Algorithms, Quasiconvex Optimization, KKT Dual Certificates, Automated Algorithm Analysis.\\
-\noindent\textbf{arXiv Categories:} \texttt{cs.DS} (Data Structures and Algorithms), \texttt{cs.AI} (Artificial Intelligence).
+\noindent\textbf{arXiv Categories:} \texttt{cs.DS} (Data Structures and Algorithms), \texttt{math.OC} (Optimization and Control).
 
 % ============================================================================
 \section{Introduction}
@@ -69,8 +69,8 @@ Exact exponential algorithms for NP-hard problems such as Maximum Independent Se
 
 Despite two decades of progress in exact exponential algorithms~\cite{FominKratsch2010,Bourgeois2012,XiaoNagamochi2017}, the design of M\&C measure functions has remained largely a manual craft. Researchers typically posit a low-dimensional degree-weight template ($w_0 = w_1 = w_2 = 0$, $w_i = 1$ for $i \ge 7$), hand-derive recurrence systems, and invoke numerical solvers or local search to pick weights. Three fundamental methodological questions have remained open:
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-    \item \textbf{Q1 (Optimality Barriers):} On a fixed branching algorithm such as FGK's MIS algorithm, how close are human-selected degree weights to the true global optimum over \emph{all} sound degree-only measures $\Mdeg(\infty)$---including non-concave weights, higher saturation thresholds $D \ge 8$, and nonzero low-degree weights $w_1, w_2$? Can we generate an independently checkable \emph{lower-bound certificate} proving that no degree-only measure can beat a given threshold?
-    \item \textbf{Q2 (Structural Separation Beyond Degrees):} Can an automated search over richer local graph features discover a strictly better, 100\% sound measure on the \emph{exact same fixed algorithm} that provably breaks past the certified degree-only barrier? And conversely, when a higher-order feature fails to improve a related algorithm, can duality explain \emph{why} rigorously?
+    \item \textbf{Q1 (Optimality Barriers):} On a fixed branching algorithm and recurrence model such as FGK's MIS analysis, how close are human-selected degree weights to the true global optimum over \emph{all} sound degree-only measures $\Mdeg(\infty)$---including non-concave weights, higher saturation thresholds $D \ge 8$, and nonzero low-degree weights $w_1, w_2$? Can we generate an independently checkable \emph{lower-bound certificate} proving that no degree-only measure can beat a given threshold?
+    \item \textbf{Q2 (Structural Separation Beyond Degrees):} Can an automated search over richer local graph features discover a strictly better, sound measure on the \emph{exact same fixed algorithm} that provably breaks past the certified degree-only barrier? And conversely, when a higher-order feature fails to improve a related algorithm, can duality explain \emph{why} rigorously?
     \item \textbf{Q3 (Optimization Reliability):} Why do standard black-box and evolutionary heuristics frequently underperform on M\&C weight optimization, and what optimization geometry guarantees $100\%$ repeatable global convergence?
 \end{itemize}
 
@@ -84,10 +84,10 @@ Our study occupies the exact complementary layer of the M\&C automation spectrum
 \paragraph{Summary of Contributions.}
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
     \item \textbf{Exact Anchor Reproduction:} We implement clean, vectorized, exact M\&C analyzers faithfully encoding FGK SODA 2006 (Theorems~4.1 and~4.2) and FGK JACM 2009 (Theorems~4 and~5), reproducing all four published benchmarks verbatim as correctness anchors (Table~\ref{tab:anchors}).
-    \item \textbf{Machine-Precision KKT Barriers for $\Mdeg(\infty)$:} We establish certified global lower bounds across the entire degree-only space $\Mdeg(\infty)$: $\tau^*_{\mathrm{deg}} = 1.2202038557$ ($\Ostar(2^{0.28712219n})$, residual $3.09\times 10^{-17}$) on SODA 2006 Theorem~4.2, and $\tau^*_{\mathrm{JACM}} = 1.2192873136$ ($\Ostar(2^{0.28603812n})$, residual $6.61\times 10^{-17}$) on JACM 2009 Theorem~5, empirically confirmed across $\F_1$--$\F_4$ including $D=8$ ($70{,}147$ recurrences; Table~\ref{tab:families}).
-    \item \textbf{Strict Edge-Weighted Separation on FGK SODA 2006:} We prove full soundness (Theorem~\ref{thm:e34-sound}) and certify a 1-parameter $\{3,4\}$-edge-weighted measure $\F_5^{\{3,4\}}$ achieving $\tau^*_{\{3,4\}} = 1.2201911388$ ($\Ostar(2^{0.28710716n})$) with a clean 6-decimal human-checkable witness achieving $1.2201915720$. We report the magnitude transparently: while $-7.47\times 10^{-5}$ over FGK's published weights ($-1.27\times 10^{-5}$ over $\Mdeg(\infty)$) is modest asymptotically, it constitutes a \emph{rigorously certified structural separation} proving that degree-only measures are strictly suboptimal even on FGK's simple 2006 algorithm.
-    \item \textbf{Dual First-Order Extension Theorem and JACM 2009 Negative Result:} We introduce a KKT directional diagnostic (Theorem~\ref{thm:kkt}) that explains via a single inner product why $\F_5^{\{3,4\}}$ succeeds on SODA 2006 ($\sum \lambda_j \partial_\eps g_j = -0.0682 < 0$) yet provably fails with global optimum $\eps^* = 0$ on JACM 2009 ($\sum \lambda_j \partial_\eps g_j = +0.2266 > 0$; Figure~\ref{fig:eps-landscape}).
-    \item \textbf{Empirical Stability Study \& Third-Party Verification Appendix:} Across $25$ random seeds on $\F_1$ and $\F_5^{\{3,4\}}$, we show why derivative-free optimizers (Pattern Search, Nelder--Mead, Differential Evolution) stall at non-smooth KKT vertices while quasiconvex ellipsoid achieves $25/25$ exact convergence (Table~\ref{tab:stability}, Figure~\ref{fig:stability}). Appendix~\ref{app:certificate} provides every parameter, $\Delta w_i$, soundness slack, active recurrence, and dual multiplier for independent hand verification.
+    \item \textbf{Machine-Precision KKT Barriers for $\Mdeg(\infty)$:} We establish directly certified supporting-hyperplane lower bounds (Theorem~\ref{thm:kkt}) across the entire degree-only space $\Mdeg(\infty)$ under the fixed FGK recurrence framework: $\tau^*_{\mathrm{deg}} = 1.2202038557$ ($\Ostar(2^{0.28712219n})$, residual $3.09\times 10^{-17}$) on SODA 2006 Theorem~4.2, and $\tau^*_{\mathrm{JACM}} = 1.2192873136$ ($\Ostar(2^{0.28603812n})$, residual $6.61\times 10^{-17}$) on JACM 2009 Theorem~5, empirically confirmed across $\F_1$--$\F_4$ including $D=8$ ($70{,}147$ recurrences; Table~\ref{tab:families}).
+    \item \textbf{Strict Edge-Weighted Separation on FGK SODA 2006:} We prove unconditional graph-level soundness for normalization, deletions, dominance, and \emph{all} degree-$2$ foldings (including adjacent degree-$2$ chains via $w_2 = \eps/2$), alongside algebraic compatibility with FGK SODA 2006 Eqs.~(4.3)--(4.5) (Theorem~\ref{thm:e34-sound}), certifying a 1-parameter $\{3,4\}$-edge-weighted measure $\F_5^{\{3,4\}}$ achieving $\tau^*_{\{3,4\}} = 1.2201943835$ ($\Ostar(2^{0.28711100n})$) with a clean 6-decimal hand-verifiable witness achieving $1.2201946651$. We report the magnitude transparently: while $-7.14\times 10^{-5}$ over FGK's published weights ($-9.47\times 10^{-6}$ over $\Mdeg(\infty)$) is modest asymptotically, it constitutes a \emph{rigorously certified structural separation} proving that degree-only measures are strictly suboptimal within the FGK SODA 2006 recurrence model.
+    \item \textbf{Dual First-Order Extension Theorem and JACM 2009 Negative Result:} We introduce a KKT directional diagnostic (Theorem~\ref{thm:kkt}) that explains via a single inner product why $\F_5^{\{3,4\}}$ succeeds on SODA 2006 ($S_\eps = -0.0517 < 0$) yet provably fails with global optimum $\eps^* = 0$ on JACM 2009 ($S_\eps = +0.2266 > 0$; Figure~\ref{fig:eps-landscape}).
+    \item \textbf{Empirical Stability Study \& Third-Party Verification Appendix:} Across $25$ random seeds on $\F_1$ and $\F_5^{\{3,4\}}$, we show why derivative-free optimizers (Pattern Search, Nelder--Mead, Differential Evolution) stall at non-smooth KKT vertices while quasiconvex ellipsoid achieves $25/25$ exact convergence (Table~\ref{tab:stability}, Figure~\ref{fig:stability}). Appendix~\ref{app:certificate} provides every parameter, $\Delta w_i$, soundness slack (all $117$ scalar inequalities in $14$ categories), active recurrence, and dual multiplier for independent hand verification.
 \end{enumerate}
 
 % ============================================================================
@@ -98,7 +98,7 @@ Our study occupies the exact complementary layer of the M\&C automation spectrum
 Exponential-time algorithms for MIS date back to Tarjan and Trojanowski~\cite{TarjanTrojanowski1977} ($\Ostar(2^{n/3})$) and Robson~\cite{Robson1986,Robson2001} ($\Ostar(1.2108^n)$ and $\Ostar(1.1889^n)$ via massive case analyses and memorization). Fomin, Grandoni, and Kratsch~\cite{FGK06soda,FGK09jacm} revolutionized the field with Measure \& Conquer, showing that a five-line branching algorithm with mirrors and folding achieves $\Ostar(2^{0.288n})$ (SODA 2006) and $\Ostar(2^{0.287n})$ (JACM 2009) solely through degree-weighted potential analysis. Subsequent advances pushed MIS bounds to $\Ostar(1.2114^n)$~\cite{Bourgeois2012} and $\Ostar(1.1996^n)$~\cite{XiaoNagamochi2017} by introducing increasingly refined branching rules, satellites, and multi-degree reductions, still analyzed primarily with vertex-degree potentials (occasionally augmented by component-size or edge-count terms for specialized subcases~\cite{FominKratsch2010,GaspersSorkin2012}).
 
 \paragraph{Quasiconvex Optimization in Recurrence Analysis.}
-Eppstein~\cite{Eppstein2006} observed that minimizing the maximum branching factor $\max_r \tau_r(x)$ over affine measure drops $\Delta k_{r,j}(x)$ is a \emph{quasiconvex program}, because for any fixed target base $\tau > 1$, the epigraph constraint $\sum_j \tau^{-\Delta k_{r,j}(x)} \le 1$ is convex in $x$~\cite{BoydVandenberghe2004}. Eppstein proposed smooth-barrier / cutting-plane methods for small recurrence systems and noted that dual weights can certify lower bounds. Our work extends this idea in three ways: (i) handling non-affine $N^2(v)$ worst-case subproblems via exact dynamic-programming subgradient oracles over $13{,}000$--$70{,}000+$ recurrences, (ii) extracting machine-precision KKT/Farkas dual certificates ($\|\sum \lambda_j \nabla g_j\|_\infty < 10^{-16}$) that lift to infinite-dimensional degree-weight spaces $\Mdeg(\infty)$, and (iii) using the dual multipliers directly as a first-order oracle to screen candidate higher-order graph features before full optimization.
+Eppstein~\cite{Eppstein2006} observed that minimizing the maximum branching factor $\max_r \tau_r(x)$ over affine measure drops $\Delta k_{r,j}(x)$ is a \emph{quasiconvex program}, because for any fixed target base $\tau > 1$, the epigraph constraint $\sum_j \tau^{-\Delta k_{r,j}(x)} \le 1$ is convex in $x$~\cite{BoydVandenberghe2004}. Eppstein proposed smooth-barrier / cutting-plane methods for small recurrence systems and noted that dual weights can certify lower bounds. Our work extends this idea in three ways: (i) handling non-affine $N^2(v)$ worst-case subproblems via exact dynamic-programming subgradient oracles over $13{,}000$--$70{,}000+$ recurrences, (ii) extracting machine-precision KKT/Farkas dual certificates ($\|\sum \lambda_j \nabla g_j\|_\infty < 10^{-16}$) verified directly via supporting hyperplanes at $\tau_{\mathrm{LB}}$ that lift rigorously to $\Mdeg(\infty)$, and (iii) using the dual multipliers directly as a first-order oracle to screen candidate higher-order graph features before full optimization.
 
 \paragraph{Automated Discovery in Exact Algorithms.}
 Early computer-aided analysis efforts include Gramm et al.~\cite{Gramm2003} (automated search-tree generation for Cluster Editing) and Fedin and Kulikov~\cite{FedinKulikov2006} (automated branching-vector proofs). Most recently, Clinch et al.~\cite{Clinch2025} (\texttt{arXiv:2510.09027}) brought modern LP-guided rule synthesis (\textsc{GenSA}) to randomized Vertex Cover branching, discovering substantial rule-level speedups while treating the measure function as fixed user input. Table~\ref{tab:positioning} summarizes how our measure-automation and dual-certification layer complements Clinch et al.'s rule-automation layer.
@@ -148,8 +148,9 @@ We analyze two canonical MIS branching algorithms without modifying a single rul
     \item \textbf{FGK JACM 2009~\cite[Fig.~4]{FGK09jacm}:} Replaces degree-$\le 4$ folding with \emph{degree-$2$ folding only}, selects a maximum-degree vertex $v$ minimizing $|E(N(v))|$, and branches with mirrors $M(v)$. Theorem~4~\cite[p.~23]{FGK09jacm} yields $\Ostar(2^{0.295n})$; Theorem~5~\cite[Appendix, Eqs.~(2)--(9), p.~31]{FGK09jacm} refines $d \in \{3, 4\}$ to yield $\Ostar(2^{0.287n})$.
 \end{itemize}
 
-\begin{remark}[SODA 2006 vs.\ JACM 2009 Folding Rules]
-In the journal version~\cite{FGK09jacm}, Fomin et al.\ dropped degree-$3$ and degree-$4$ folding (using degree-$2$ folding plus $\min |E(N(v))|$ tie-breaking instead) because folding a degree-$3$ or degree-$4$ vertex can increase degrees of external vertices in $N^2(v)$ unless the anti-edge folding inequalities~\cite[Eqs.~(4.2)--(4.5)]{FGK06soda} hold verbatim. Studying \emph{both} recurrence systems side by side gives us an ideal scientific contrast: we evaluate FGK SODA 2006 faithfully under its published Eqs.~(4.2)--(4.5) and Theorem~4.2 refinements, and simultaneously evaluate FGK JACM 2009 under its cleaner degree-$2$-only folding framework.
+\begin{remark}[Scope Distinction Between SODA 2006 and JACM 2009 Folding Rules]
+\label{rem:folding}
+A critical graph-theoretic distinction separates the two published FGK analyses. When folding a degree-$3$ or degree-$4$ vertex $v$ in FGK SODA 2006~\cite{FGK06soda}, a neighbor $u_1 \in N(v)$ that belongs to $\ge 2$ anti-edges in $N(v)$ is duplicated across multiple contracted vertices $u_{12}, u_{13}, \dots$; consequently, external vertices $z \in N^2(v)$ adjacent to $u_1$ have their degrees \emph{strictly increased}, which can cause $\mu(\tilde{G}(v)) > \mu(G)$ on concrete graphs (even for pure degree-only measures $\eps = 0$ satisfying FGK's published algebraic inequalities~\cite[Eqs.~(4.2)--(4.5)]{FGK06soda}). This external-vertex degree increase is precisely why Fomin et al.\ dropped degree-$3$ and degree-$4$ folding in the journal version~\cite{FGK09jacm}, retaining only degree-$2$ folding (where no neighbor is ever duplicated, so external degrees never increase). Accordingly, we distinguish explicitly throughout this paper between: (A) \emph{unconditional graph-level soundness} (which holds on every simple graph for normalization, deletions, dominance, and all degree-$2$ foldings), and (B) \emph{algebraic compatibility} with FGK SODA 2006 Eqs.~(4.3)--(4.5) within its published conference recurrence model.
 \end{remark}
 
 % ============================================================================
@@ -159,25 +160,23 @@ In the journal version~\cite{FGK09jacm}, Fomin et al.\ dropped degree-$3$ and de
 \subsection{Hierarchy of Measure Families}
 \label{sec:families}
 
-To systematically probe both optimality barriers and structural extensions, we define a five-level hierarchy of sound measure families:
+To systematically probe both optimality barriers and structural extensions, we define a five-level hierarchy of measure families:
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
     \item $\F_1$ \textbf{(Standard FGK degree template, $D=7$, concave):} $\mu(G) = \sum_{v \in V} w_{d(v)}$ with $w_0 = w_1 = w_2 = 0$, $w_i = 1$ for $i \ge 7$, monotonicity $0 \le w_3 \le w_4 \le w_5 \le w_6 \le 1$, concavity $\Delta w_3 \ge \Delta w_4 \ge \Delta w_5 \ge \Delta w_6 \ge \Delta w_7 \ge 0$ (where $\Delta w_i = w_i - w_{i-1}$), and folding constraints ($K=4$ free variables).
     \item $\F_2$ \textbf{(Non-concave degree weights, $D=7$):} Drops the concavity constraints $\Delta w_i \ge \Delta w_{i+1}$, replacing FGK's $\Delta w_d$ shortcut in $N^2(v)$ with the exact worst-case drop $c_h = \min_{\max(3,h) \le j \le d} (w_j - w_{j-h})$ for vertices losing $h$ edges ($K=4$).
     \item $\F_3$ \textbf{(Extended saturation cutoff $D \ge 8$):} Frees $w_7 \in [w_6, 1]$ (for $D=8$, $K=5$, enumerating $70{,}147$ recurrences on SODA 2006 and $33{,}711$ on JACM 2009), testing whether saturating at $D=7$ loses tightness.
-    \item $\F_4$ \textbf{(Nonzero low-degree weights):} Frees $w_1, w_2 \ge 0$ alongside $w_3,\dots,w_6$ ($K=6$), testing whether assigning positive weight to degree-$1$ or degree-$2$ vertices helps.
-    \item $\F_5^{\{3,4\}}$ \textbf{(1-parameter $\{3,4\}$-edge-weighted measure):} Augments vertex weights with a single symmetric edge-degree-pair weight $\eps \ge 0$ on edges joining a degree-$3$ vertex to a degree-$4$ vertex:
+    \item $\F_4$ \textbf{(Nonzero low-degree weights):} Frees $w_1, w_2 \ge 0$ alongside $w_3,\dots,w_6$ ($K=6$), testing whether assigning positive weight to degree-$1$ or degree-$2$ vertices helps within the fixed FGK recurrence structure.
+    \item $\F_5^{\{3,4\}}$ \textbf{(1-parameter $\{3,4\}$-edge-weighted measure with $w_2 = \eps/2$):} Augments vertex weights with a single symmetric edge-degree-pair weight $\eps \ge 0$ on edges joining a degree-$3$ vertex to a degree-$4$ vertex:
     \begin{equation}
     \label{eq:f5}
     \mu_{\{3,4\}}(G) \;=\; \sum_{v \in V(G)} w_{d(v)} \;+\; \eps\,\bigl|E_{3,4}(G)\bigr|, \quad E_{3,4}(G) = \bigl\{uv \in E(G) : \{d(u), d(v)\} = \{3, 4\}\bigr\},
     \end{equation}
-    with $w_0 = w_1 = w_2 = 0$, $w_i = 1$ for $i \ge 7$, and $K = 5$ free parameters $x = (w_3, w_4, w_5, w_6, \eps)$.
+    with $w_0 = w_1 = 0$, $w_2 = \eps/2$, $w_i = 1$ for $i \ge 7$, and $K = 5$ free parameters $x = (w_3, w_4, w_5, w_6, \eps)$.
 \end{itemize}
-Why specifically $E_{3,4}(G)$? An initial exploratory screening over all symmetric edge-pair weights $\eta_{i,j} \ge 0$ ($3 \le i \le j \le 7$) revealed that every pair except $\{3,4\}$ either incurred prohibitive creation penalties during degree drops or remained inactive at the optimum, isolating $\eps = \eta_{3,4}$ as the unique ultra-sparse feature that directly relieves the $d=4$ bottleneck of FGK SODA 2006.
+Setting $w_2 = \eps/2$ (rather than $w_2 = 0$) is essential for graph-level soundness of degree-$2$ folding: if $w_2 = 0$ and $\eps > 0$, folding a degree-$2$ vertex $v$ adjacent to another degree-$2$ vertex $u_1$ and a degree-$3$ vertex $u_2$ in a local chain $x(\text{deg }4) - u_1(\text{deg }2) - v(\text{deg }2) - u_2(\text{deg }3)$ leaves the vertex-weight sum unchanged ($w_3 - w_3 = 0$) while creating a new $(3,4)$-edge $xu^*$, strictly increasing $\mu_{\{3,4\}}$ by $+\eps > 0$. Assigning $w_2 = \eps/2$ pays $2w_2 = \eps$ upon contracting $\{v, u_1, u_2\}$, completely eliminating this violation.
 
 \subsection{Exact Soundness and Recurrence Accounting for $\F_5^{\{3,4\}}$}
 \label{sec:soundness}
-
-Because adding an edge term can in principle \emph{increase} $\mu_{\{3,4\}}(G)$ when a degree-$4$ vertex drops to degree $3$ (creating new $(3,4)$-edges) or when a degree-$5$ vertex drops to degree $4$, soundness must be proved with absolute rigor.
 
 \begin{lemma}[Triangle-Free Degree-$3$ Property in FGK SODA 2006]
 \label{lem:deg3-tri}
@@ -187,64 +186,96 @@ Whenever FGK SODA 2006 reaches Step~(4) (branching on a maximum-degree vertex $v
 Suppose $u \in N(v)$ has $d(u) = 3$ and is adjacent to $u' \in N(v)$. Then $v$ and $u'$ are adjacent neighbors of $u$, so $N(u)$ contains at least one edge and therefore at most $\binom{3}{2} - 1 = 2 \le 3$ anti-edges. Hence $u$ is foldable of degree $3$, contradicting that Step~(3) folds all minimum-degree foldable vertices of degree $\le 4$ before Step~(4) executes.
 \end{proof}
 
-\begin{theorem}[Soundness of $\F_5^{\{3,4\}}$ on FGK SODA 2006]
+\begin{theorem}[Soundness of $\F_5^{\{3,4\}}$ with $w_2 = \eps/2$]
 \label{thm:e34-sound}
-Let $x = (w_3, w_4, w_5, w_6, \eps) \in [0,1]^4 \times \R_{\ge 0}$ with $w_0 = w_1 = w_2 = 0$ and $w_i = 1$ for $i \ge 7$. The measure $\mu_{\{3,4\}}(G)$ satisfies normalization, connected-component additivity, edge/vertex-deletion monotonicity (hence dominance), and folding non-increase under FGK SODA 2006 Eqs.~(4.2)--(4.5) whenever the following linear inequalities hold:
-\begin{align}
-\text{Normalization:} \quad & w_3 + \tfrac{3}{2}\eps \le 1, \qquad w_4 + 2\eps \le 1, \label{eq:snd-norm}\\
-\text{Deletion mono.:} \quad & w_3 \ge 0,\;\; w_4 - w_3 - 3\eps \ge 0,\;\; w_5 - w_4 - 4\eps \ge 0,\;\; w_6 - w_5 \ge 0,\;\; 1 - w_6 \ge 0, \label{eq:snd-mono}\\
-\text{Folding (4.2):} \quad & w_a + w_b - w_{\min(a+b-2,7)} - 4\eps\,\mathbf{1}_{a+b-2 \in \{3,4\}} \ge 0 \quad (3 \le a \le b \le 7), \label{eq:snd-f2}\\
-\text{Folding (4.3):} \quad & w_3 + w_a + w_b + w_c - w_{d_1} - w_{d_2} - 4\eps(\mathbf{1}_{d_1 \in \{3,4\}} + \mathbf{1}_{d_2 \in \{3,4\}}) \ge 0, \label{eq:snd-f3}\\
-\text{Folding (4.4):} \quad & \min(5w_4 - 2w_5 - w_6,\; 5w_4 - 3) \ge 12\eps, \label{eq:snd-f4a}\\
-\text{Folding (4.5):} \quad & \min(4w_4 + w_3 - 3w_5,\; 4w_4 + w_3 - 3) \ge 12\eps, \label{eq:snd-f4}
-\end{align}
-where $d_1 = \min(a+c-2,7)$ and $d_2 = \min(b+c-2,7)$ in~\eqref{eq:snd-f3}.
+Let $x = (w_3, w_4, w_5, w_6, \eps) \in [0,1]^4 \times \R_{\ge 0}$ with $w_0 = w_1 = 0$, $w_2 = \eps/2$, and $w_i = 1$ for $i \ge 7$.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item[\textbf{(A)}] \textbf{Unconditional Graph-Level Soundness:} For \emph{every} simple undirected graph $G$, $\mu_{\{3,4\}}(G)$ satisfies normalization $\mu_{\{3,4\}}(G) \le |V(G)|$, connected-component additivity, arbitrary edge/vertex-deletion monotonicity (hence dominance), and \emph{every} degree-$2$ folding $\mu_{\{3,4\}}(\tilde{G}(v)) \le \mu_{\{3,4\}}(G)$ (for all neighbor degrees $2 \le a \le b$ and regardless of shared external neighbors) whenever the following linear inequalities hold:
+    \begin{align}
+    \text{Normalization (2):} \quad & w_3 + \tfrac{3}{2}\eps \le 1, \qquad w_4 + 2\eps \le 1, \label{eq:snd-norm}\\
+    \text{Deletion mono.\ (6):} \quad & w_2 \ge 0,\;\; w_3 - w_2 \ge 0,\;\; w_4 - w_3 - 3\eps \ge 0, \nonumber\\
+    & w_5 - w_4 - 4\eps \ge 0,\;\; w_6 - w_5 \ge 0,\;\; 1 - w_6 \ge 0, \label{eq:snd-mono}\\
+    \text{Fold (4.2), } a{=}2\text{ (6):} \quad & 2w_2 - \eps\,\mathbf{1}_{b \in \{3,4\}} \ge 0 \quad (2 \le b \le 7), \label{eq:snd-f2a2}\\
+    \text{Fold (4.2), } a{\ge}3\text{ (15):} \quad & w_2 + w_a + w_b - w_{\min(a+b-2,7)} - 4\eps\,\mathbf{1}_{a+b-2 \in \{3,4\}} \ge 0 \quad (3 \le a \le b \le 7). \label{eq:snd-f2}
+    \end{align}
+    \item[\textbf{(B)}] \textbf{Algebraic Compatibility with FGK SODA 2006 Eqs.~(4.3)--(4.5):} Within the published FGK SODA 2006 algebraic folding model (which accounts for contracted vertices while omitting external $N^2(v)$ degree increases from neighbor splitting; cf.\ Remark~\ref{rem:folding}), the edge-augmented counterparts of Eqs.~(4.3)--(4.5) hold whenever:
+    \begin{align}
+    \text{Fold (4.3) (75):} \quad & w_3 + w_a + w_b + w_c - w_{d_1} - w_{d_2} \nonumber\\
+    & \qquad - 4\eps(\mathbf{1}_{d_1 \in \{3,4\}} + \mathbf{1}_{d_2 \in \{3,4\}}) \ge 0 \quad (3 \le a \le b \le 7,\; 3 \le c \le 7), \label{eq:snd-f3}\\
+    \text{Fold (4.4) (2):} \quad & \min(5w_4 - 2w_5 - w_6,\; 5w_4 - 3) \ge 12\eps, \label{eq:snd-f4a}\\
+    \text{Fold (4.5) (2):} \quad & \min(4w_4 + w_3 - 3w_5,\; 4w_4 + w_3 - 3) \ge 12\eps, \label{eq:snd-f4}
+    \end{align}
+    where $d_1 = \min(a+c-2,7)$ and $d_2 = \min(b+c-2,7)$. Together with the $9$ box/non-negativity bounds ($\eps \ge 0$ and $0 \le w_i \le 1$ for $i \in \{3,4,5,6\}$), this forms $117$ individual scalar inequalities summarized into $14$ audit categories.
+\end{enumerate}
 \end{theorem}
 \begin{proof}
-\emph{(i) Normalization:} Distribute the weight $\eps$ of each edge $uv \in E_{3,4}(G)$ equally ($\eps/2$) to its two endpoints. Each degree-$3$ vertex absorbs at most $3(\eps/2) = \frac{3}{2}\eps$, each degree-$4$ vertex absorbs at most $4(\eps/2) = 2\eps$, and vertices of degree $\notin \{3,4\}$ absorb $0$. By~\eqref{eq:snd-norm}, every vertex's total charge is at most $1$, so $\mu_{\{3,4\}}(G) \le |V(G)|$.
-\emph{(ii) Component additivity:} Immediate since both $\sum_v w_{d(v)}$ and $|E_{3,4}(G)|$ decompose additively across connected components.
-\emph{(iii) Edge and vertex deletion:} Deleting an edge $uv$ drops $d(u)$ and $d(v)$ by $1$ each. When a vertex $z$ drops from degree $j$ to $j-1$, its vertex weight drops by $w_j - w_{j-1}$. New $(3,4)$-edges incident to $z$ can be created \emph{only} if $j-1 \in \{3,4\}$, i.e., $j=4$ (at most $3$ remaining incident edges $\implies$ at most $3\eps$ created) or $j=5$ (at most $4$ remaining edges $\implies$ at most $4\eps$ created). By~\eqref{eq:snd-mono}, the net measure drop attributable to each endpoint is $\ge 0$ (and deleting the edge itself removes $0$ or $+\eps \ge 0$), so any edge deletion---and hence any vertex deletion, including dominance---never increases $\mu_{\{3,4\}}$.
-\emph{(iv) Folding:} Under FGK's folding operations (4.2)--(4.5), each newly created contracted vertex of final degree $d^* \in \{3,4\}$ can be incident to at most $4$ edges in $E_{3,4}$ (contributing at most $+4\eps$ each; at most $3$ new vertices $\implies 12\eps$ in Eqs.~(4.4)--(4.5)), while any edge deletion on external vertices is non-increasing by~(iii). Thus~\eqref{eq:snd-f2}--\eqref{eq:snd-f4} guarantee $\mu_{\{3,4\}}(\tilde{G}(v)) \le \mu_{\{3,4\}}(G)$.
+\emph{(i) Normalization:} Distribute the weight $\eps$ of each edge $uv \in E_{3,4}(G)$ equally ($\eps/2$) to its two endpoints. Each degree-$3$ vertex absorbs at most $\frac{3}{2}\eps$, each degree-$4$ vertex absorbs at most $2\eps$, and vertices of degree $\notin \{3,4\}$ (including degree-$2$ vertices with $w_2 = \eps/2 \le 1$) absorb $0$. By~\eqref{eq:snd-norm}, every vertex's total charge is at most $1$, so $\mu_{\{3,4\}}(G) \le |V(G)|$.
+\emph{(ii) Component additivity:} Immediate from additivity of both sums.
+\emph{(iii) Edge and vertex deletion:} Deleting an edge $uv$ drops $d(u)$ and $d(v)$ by $1$ each. When a vertex $z$ drops from degree $j$ to $j-1$, its vertex weight drops by $w_j - w_{j-1}$. New $(3,4)$-edges incident to $z$ can be created \emph{only} if $j-1 \in \{3,4\}$, i.e., $j=4$ (at most $3$ remaining incident edges $\implies \le 3\eps$) or $j=5$ (at most $4$ remaining edges $\implies \le 4\eps$). By~\eqref{eq:snd-mono}, every endpoint's net drop is $\ge 0$ (and deleting the edge itself removes $0$ or $+\eps \ge 0$), so any edge deletion---and hence any vertex deletion, including dominance---never increases $\mu_{\{3,4\}}$.
+\emph{(iv) Unconditional degree-$2$ folding:} Let $v$ have degree $2$ with non-adjacent neighbors $u_1, u_2$ of degrees $2 \le a \le b$ (if $u_1u_2 \in E$, dominance applies prior to folding). Contracting $\{v, u_1, u_2\}$ into $u^*$ first forms the union neighborhood $N(u^*) = (N(u_1) \cup N(u_2)) \setminus \{v, u_1, u_2\}$ of size $d^* = a + b - 2 - s$, where $s = |(N(u_1) \cap N(u_2)) \setminus \{v\}| \ge 0$ counts shared external neighbors.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item \emph{Case $s = 0$ (no shared external neighbors, so $d^* = a + b - 2$):} No external vertex changes degree. If $a = 2$, then $d^* = b$: every external edge of $u_2$ keeps endpoint degree $b$ (creating zero new $(3,4)$-edges), while $u_1$ contributes exactly \emph{one} external edge, which can become a $(3,4)$-edge only if $b \in \{3,4\}$ (creating at most $+\eps$). Since $w_2 + w_2 + w_b - w_b = 2w_2$, inequality~\eqref{eq:snd-f2a2} ($2w_2 - \eps \ge 0$) ensures $\mu_{\{3,4\}}(\tilde{G}(v)) \le \mu_{\{3,4\}}(G)$. If $a \ge 3$, then $d^* \ge 4$; if $d^* = 4$ (i.e., $a = b = 3$), $u^*$ has $4$ incident edges creating at most $4\eps$, while if $d^* \ge 5$, zero $(3,4)$-edges are created. Thus~\eqref{eq:snd-f2} guarantees non-increase.
+    \item \emph{Case $s \ge 1$ (shared external neighbors):} Starting from the $s = 0$ simple contraction (which is non-increasing by the $s=0$ case), merging each of the $s$ pairs of parallel edges is equivalent to deleting $s$ edges between $u^*$ and the shared external neighbors $y \in N(u_1) \cap N(u_2) \setminus \{v\}$. By~(iii), every edge deletion is non-increasing on $\mu_{\{3,4\}}$, so $s \ge 1$ only strengthens the drop.
+\end{itemize}
+\emph{(v) Part (B):} For FGK SODA 2006's algebraic degree-$3$/$4$ folding model~\cite[Eqs.~(4.3)--(4.5)]{FGK06soda}, each newly created contracted vertex of degree $d^* \in \{3,4\}$ is incident to at most $4$ edges in $E_{3,4}$ ($\le 4\eps$ per vertex; at most $3$ new vertices $\implies 12\eps$ in Eqs.~(4.4)--(4.5)), giving~\eqref{eq:snd-f3}--\eqref{eq:snd-f4}.
 \end{proof}
 
-In branching Step~(4) under $\F_5^{\{3,4\}}$, we track the exact coupled balance of destroyed and created $(3,4)$-edges:
+\paragraph{Exact Coupled Recurrence Accounting and DP Compression Equivalence.}
+In branching Step~(4) under $\F_5^{\{3,4\}}$ (with $w_2 = \eps/2$), we track the exact coupled balance of vertex-weight drops (including every $3 \to 2$ and $4 \to 2$ drop paying $-w_2 = -\eps/2$) and destroyed/created $(3,4)$-edges:
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-    \item For $d=3$: $G$ is $3$-regular (so $E_{3,4}(G) = \emptyset$), and in FGK's $p_1=6$ folding refinement the single degree-$4$ contracted vertex creates at most $4\eps$ (subtracted from $\Delta k_{\mathrm{out}}$).
-    \item For $d=4$: By Lemma~\ref{lem:deg3-tri}, $e_{3,\mathrm{out}} = 2m_3$ and $e_{4,\mathrm{out}} = 3m_4 - 2e_{\mathrm{in}}$ with $e_{\mathrm{in}} \le 2$ (non-foldability). We exhaustively enumerate all integer splits of $e_{\mathrm{out}} = e_{3,\mathrm{out}} + e_{4,\mathrm{out}}$ across degree-$3$ and degree-$4$ vertices in $N^2(v)$ (separating degree-$3$ mirrors $p_{33}$, degree-$4$ mirrors $p_{43}, p_{44}$, and non-mirrors losing $1$ or $2$ edges). Crucially, in the degree-only bottleneck $m=(0,4), e_{\mathrm{in}}=2$ with four degree-$3$ vertices in $N^2(v)$ each sending $2$ edges to $N(v)$, all $8$ boundary edges lie in $E_{3,4}(G)$ and are \emph{destroyed in both branches} (shifting from $(4,3)$ to $(3,3)$ in $G-\{v\}$ and deleted in $G-N[v]$), yielding a simultaneous $+8\eps$ bonus in \emph{both} $\Delta k_{\mathrm{out}}$ and $\Delta k_{\mathrm{in}}$.
-    \item For $d=5$: We enumerate all internal edge triples $(e_{44}, e_{45}, e_{55})$ and the exact count $k_3 \in [0, e_{\mathrm{out},5}]$ of boundary edges from degree-$5$ neighbors in $N(v)$ to degree-$3$ vertices in $N^2(v)$, conservatively penalizing all newly created $(3,4)$-edges in both branches (e.g., $-24\eps$ in Branch~2 of $m=(0,0,5), e_{\mathrm{out}}=6$).
-    \item For $d \in \{6, 7\}$ and $d \ge 8$: We apply conservative worst-case edge-creation penalties ($-3m_4\eps - 4m_5\eps$ in Branch~1, and exact dynamic programming over sound worst-case $N^2(v)$ drops $\delta(j, r) = w_j - w_{j-r} - (4\eps\,\mathbf{1}_{j-r=4,\,j\ge 5} + 3\eps\,\mathbf{1}_{j-r=3,\,j\ge 4})$ in Branch~2).
+    \item For $d=3$: $G$ is $3$-regular ($E_{3,4}(G) = \emptyset$). In Branch~1, each of $v$'s $3$ neighbors drops $3 \to 2$ ($\Delta w_3 = w_3 - w_2$), while in Branch~2 each of the $p_1$ single-edge $N^2(v)$ vertices drops $3 \to 2$ (yielding $\Delta k_{\mathrm{out}} = 5w_3 - 3w_2 = 5w_3 - 1.5\eps$ and $\Delta k_{\mathrm{in}} = 9w_3 - 4w_2 = 9w_3 - 2\eps$ on the active case $p=(4,1,0)$). For $p=(6,0,0)$, folding one degree-$2$ neighbor removes $w_2 + 2w_3$ and creates a degree-$4$ vertex ($\le +4\eps$).
+    \item For $d=4$: By Lemma~\ref{lem:deg3-tri}, $e_{3,\mathrm{out}} = 2m_3$ and $e_{4,\mathrm{out}} = 3m_4 - 2e_{\mathrm{in}}$ with $e_{\mathrm{in}} \le 2$. We exhaustively enumerate all integer splits of $e_{\mathrm{out}}$ across degree-$3$ and degree-$4$ vertices in $N^2(v)$ (distinguishing mirrors $p_{33}, p_{43}, p_{44}$ and non-mirrors losing $1$ or $2$ edges, with $n_{31}$ paying $w_3 - w_2$ and $n_{42}$ paying $w_4 - w_2$). On $m=(0,4), e_{\mathrm{in}}=2, n_{32}=4$, no vertex drops to degree $2$ while all $8$ boundary $(3,4)$-edges are destroyed in both branches ($+8\eps$ in both $\Delta k_{\mathrm{out}}$ and $\Delta k_{\mathrm{in}}$).
+    \item For $d=5$: We enumerate all internal edge triples $(e_{44}, e_{45}, e_{55})$ and boundary deg-$3$ counts $k_3 \in [0, e_{\mathrm{out},5}]$, conservatively penalizing all created $(3,4)$-edges (e.g., $-24\eps$ in Branch~2 of $m=(0,0,5), e_{55}=7$).
+    \item For $d \in \{6, 7\}$ and $d \ge 8$: We apply conservative Branch~1 penalties ($-3m_4\eps - 4m_5\eps$) and exact dynamic programming over sound worst-case $N^2(v)$ drops $\delta(j, r) = w_j - w_{j-r} - (4\eps\,\mathbf{1}_{j-r=4,\,j\ge 5} + 3\eps\,\mathbf{1}_{j-r=3,\,j\ge 4})$ in Branch~2.
 \end{itemize}
-This yields $6{,}419$ exhaustive coupled recurrences verified on every candidate $\F_5^{\{3,4\}}$ parameter vector.
+
+\begin{proposition}[Exact Equivalence of DP-Compressed $6{,}419$-Recurrence System at $\eps = 0$]
+\label{prop:dp-equiv}
+Why does $\F_5^{\{3,4\}}$ evaluate $6{,}419$ recurrences whereas $\F_1$ enumerates $13{,}326$? For $d \in \{6, 7\}$, $\F_1$ explicitly enumerates every weighted partition $(p_1,\dots,p_d)$ of $p_{\min}$ ($11{,}000+$ combinations), whereas $\F_5^{\{3,4\}}$ keeps $(m, p_d, p_{d-1})$ explicit and replaces the inner enumeration over non-mirror partitions $(p_1,\dots,p_{d-2})$ of $\mathrm{rem} = p_{\min} - d p_d - (d-1)p_{d-1}$ with its exact dynamic-programming minimum $\mathrm{dp}[\mathrm{rem}] = \min_{\sum_{h=1}^{d-2} h p_h = \mathrm{rem}} \sum_{h=1}^{d-2} p_h c_h$. Because $\tau(\Delta k_1, \Delta k_2)$ is strictly decreasing in $\Delta k_2$, for every sound degree-only vector $(w_3,w_4,w_5,w_6)$ at $\eps = 0$ (where $w_2 = 0$), the worst-case base of the $6{,}419$-recurrence $\F_5^{\{3,4\}}$ system is mathematically identical to that of the $13{,}326$-recurrence $\F_1$ enumeration (verified numerically to $< 10^{-9}$ across $8$ diverse feasible vectors in \texttt{tests/test\_regression.py}).
+\end{proposition}
 
 \subsection{Quasiconvex Ellipsoid Optimization and KKT Dual Certification}
 \label{sec:opt-kkt}
 
-Because $x \mapsto \max_{r} g_r(x, \tau)$ is a pointwise maximum of convex functions for every fixed $\tau > 1$ (since $\Delta k_{r,j}(x)$ is affine in $x$ within each dynamic-programming piece, and the minimum over $N^2(v)$ choices converts to a maximum over recurrences), the feasibility set $\Omega(\tau) = \{x \in \mathcal{P} : \max_r g_r(x, \tau) \le 1\}$ is convex, where $\mathcal{P} = \{x : Lx \ge b\}$ is the linear soundness polytope. We minimize $\tau$ globally by \emph{epigraph bisection} over $[\tau_{\mathrm{lo}}, \tau_{\mathrm{hi}}]$: at each midpoint $\tau_{\mathrm{mid}}$, we test $\Omega(\tau_{\mathrm{mid}}) \ne \emptyset$ via the \emph{symmetrized ellipsoid cutting-plane method}~\cite{BoydVandenberghe2004} using exact analytic subgradients $\nabla_x g_{r^*}(x, \tau_{\mathrm{mid}}) = -\ln(\tau_{\mathrm{mid}})\bigl(\tau_{\mathrm{mid}}^{-\Delta k_1}\nabla \Delta k_1 + \tau_{\mathrm{mid}}^{-\Delta k_2}\nabla \Delta k_2\bigr)$, symmetrizing $P \leftarrow \frac{1}{2}(P + P^\top)$ at every step to maintain numerical stability to $10^{-16}$.
+Because $x \mapsto \max_{r} g_r(x, \tau)$ is a pointwise maximum of convex functions for every fixed $\tau > 1$, the sublevel set $\Omega(\tau) = \{x \in \mathcal{P} : \max_r g_r(x, \tau) \le 1\}$ is convex, where $\mathcal{P} = \{x : Lx \ge b\}$ is the linear soundness polytope. We minimize $\tau$ globally by \emph{epigraph bisection} over $[\tau_{\mathrm{lo}}, \tau_{\mathrm{hi}}]$: at each midpoint $\tau_{\mathrm{mid}}$, we test $\Omega(\tau_{\mathrm{mid}}) \ne \emptyset$ via the \emph{symmetrized ellipsoid cutting-plane method}~\cite{BoydVandenberghe2004} using exact analytic subgradients $\nabla_x g_{r^*}(x, \tau_{\mathrm{mid}}) = -\ln(\tau_{\mathrm{mid}})\bigl(\tau_{\mathrm{mid}}^{-\Delta k_1}\nabla \Delta k_1 + \tau_{\mathrm{mid}}^{-\Delta k_2}\nabla \Delta k_2\bigr)$, symmetrizing $P \leftarrow \frac{1}{2}(P + P^\top)$ at every iteration to maintain numerical stability to $10^{-16}$.
 
-\begin{theorem}[KKT / Farkas Dual Lower Bound and First-Order Extension Criterion]
+\begin{theorem}[Direct Supporting-Hyperplane Lower Bound, $\Mdeg(\infty)$ Lift, and First-Order Extension Criterion]
 \label{thm:kkt}
-Suppose at $(x^*, \tau^*)$ there exist $m$ active recurrences $\{r_1, \dots, r_m\}$ and simplex multipliers $\lambda_1, \dots, \lambda_m > 0$ ($\sum_{j=1}^m \lambda_j = 1$) with dual stationarity residual $\eta_1 = \bigl\|\sum_{j=1}^m \lambda_j \nabla_x g_{r_j}(x^*, \tau^*)\bigr\|_1$. Let $d_{\min} = \min_{j, s \in \{1,2\}} \Delta k_{r_j, s}(x^*) > 0$ and $L^* = \sum_{j=1}^m \lambda_j g_{r_j}(x^*, \tau^*) - \eta_1 R$, where $R = \sup_{x \in \mathcal{P}} \|x - x^*\|_\infty \le 1$. Then:
+Let $\mathcal{P} \subseteq [0,1]^K$ be a feasible measure polytope and let $\{r_1, \dots, r_m\}$ be a subset of recurrences whose drops $\Delta k_{r_j, s}(x)$ ($s \in \{1,2\}$) are affine on a convex domain containing $\mathcal{P}$ (or concave in $x$, so $g_{r_j}(x,\tau)$ is convex in $x$ for every fixed $\tau > 1$). Fix any reference point $x^* \in \mathcal{P}$, any candidate base $\tau_{\mathrm{LB}} > 1$, and any simplex multipliers $\lambda_1, \dots, \lambda_m > 0$ ($\sum_{j=1}^m \lambda_j = 1$). Define the direct supporting-hyperplane lower bound functional
+\begin{equation}
+\label{eq:direct-L}
+L(\tau_{\mathrm{LB}}) \;:=\; \sum_{j=1}^m \lambda_j\,g_{r_j}(x^*, \tau_{\mathrm{LB}}) \;-\; \Bigl\|\sum_{j=1}^m \lambda_j \nabla_x g_{r_j}(x^*, \tau_{\mathrm{LB}})\Bigr\|_1 \cdot R,
+\end{equation}
+where $R := \sup_{x \in \mathcal{P}} \|x - x^*\|_\infty \le 1$.
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-    \item \textbf{Global Optimality Barrier:} Every feasible $x \in \mathcal{P}$ has branching base at least
+    \item \textbf{Global Optimality Barrier:} If $L(\tau_{\mathrm{LB}}) > 1$, then $\max_r g_r(x, \tau_{\mathrm{LB}}) > 1$ for \emph{every} $x \in \mathcal{P}$; consequently, no feasible measure in $\mathcal{P}$ can achieve branching base $\le \tau_{\mathrm{LB}}$.
+    \item \textbf{Lift to Infinite-Dimensional Degree-Only Space $\Mdeg(\infty)$:} Suppose $x^* = (w_3^*, w_4^*, w_5^*, w_6^*) \in \F_1$ satisfies $L(\tau_{\mathrm{LB}}) > 1$ using active recurrences $r_1,\dots,r_m$ of branching degree $d \le 7$, and let $F(w) := \sum_{j=1}^m \lambda_j g_{r_j}(w, \tau_{\mathrm{LB}})$ viewed as a convex function of $(w_1,\dots,w_7)$ within the fixed FGK recurrence structure (i.e., without introducing new cascading reductions for $w_1, w_2 > 0$). If at $w^* = (0, 0, w_3^*, w_4^*, w_5^*, w_6^*, 1)$ we have
     \begin{equation}
-    \label{eq:tau-lb}
-    \tau_{\mathrm{LB}} \;=\; \tau^* \cdot \bigl(\min(1, L^*)\bigr)^{1/d_{\min}}.
+    \label{eq:lift-signs}
+    \frac{\partial F}{\partial w_7}(w^*) \;\le\; 0, \qquad \frac{\partial F}{\partial w_1}(w^*) \;\ge\; 0, \qquad \frac{\partial F}{\partial w_2}(w^*) \;\ge\; 0,
     \end{equation}
-    Moreover, if $x^* \in \F_1$ has all active recurrences depending only on $(w_3, w_4, w_5, w_6, w_7)$ with $\partial_{w_7} \bigl(\sum_j \lambda_j g_{r_j}\bigr) < 0$ (so $w_7 = 1$ is strictly preferred) and $\partial_{w_1}, \partial_{w_2} \ge 0$ (so $w_1 = w_2 = 0$ is strictly preferred), then $\tau_{\mathrm{LB}}$ certifies a global lower bound across the entire infinite-dimensional space $\Mdeg(\infty)$.
-    \item \textbf{First-Order Extension Criterion:} Consider augmenting $x$ with any new nonnegative structural parameter $\eps \ge 0$ such that each active recurrence remains convex jointly in $(x, \eps)$. Define the dual-weighted directional slope
+    then $\max_r g_r(w, \tau_{\mathrm{LB}}) > 1$ for \emph{every} infinite degree-weight sequence $w = (w_0, w_1, w_2, \dots) \in \Mdeg(\infty)$ satisfying $0 = w_0 \le w_1 \le w_2 \le \dots \le 1$.
+    \item \textbf{First-Order Extension Criterion:} Augment $x$ with a nonnegative parameter $\eps \ge 0$ such that each $g_{r_j}(x, \eps; \tau^*)$ is jointly convex in $(x, \eps)$, and define the dual-weighted directional slope
     \begin{equation}
     \label{eq:dual-slope}
     S_\eps \;:=\; \sum_{j=1}^m \lambda_j \,\frac{\partial g_{r_j}}{\partial \eps}(x^*, 0; \tau^*).
     \end{equation}
-    If $S_\eps > 0$ (and $\eta_1 = 0$, $g_{r_j}(x^*, 0; \tau^*) = 1$), then for \emph{every} $(x, \eps)$ with $\eps > 0$, $\max_r g_r(x, \eps; \tau^*) \ge 1 + S_\eps\,\eps > 1$; hence $\eps^* = 0$ is \textbf{globally optimal}. Conversely, if $S_\eps < 0$ and no non-active constraint blocks the descent cone, then $\eps > 0$ strictly beats $\tau^*$.
+    If $S_\eps > 0$ (with $\sum_j \lambda_j \nabla_x g_{r_j}(x^*, 0; \tau^*) = 0$ and $g_{r_j}(x^*, 0; \tau^*) = 1$), then for \emph{every} $(x, \eps)$ with $\eps > 0$, $\max_r g_r(x, \eps; \tau^*) \ge 1 + S_\eps\,\eps > 1$; hence $\eps^* = 0$ is \textbf{globally optimal}. Conversely, if $S_\eps < 0$ and no non-active constraint blocks the descent cone, then $\eps > 0$ strictly beats $\tau^*$.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-By convexity of $x \mapsto g_{r_j}(x, \tau^*)$, for any $x \in \mathcal{P}$,
-\[
-\max_r g_r(x, \tau^*) \;\ge\; \sum_{j=1}^m \lambda_j g_{r_j}(x, \tau^*) \;\ge\; \sum_{j=1}^m \lambda_j \bigl[g_{r_j}(x^*, \tau^*) + \nabla_x g_{r_j}(x^*, \tau^*)^\top (x - x^*)\bigr] \;\ge\; L^*.
-\]
-For any candidate base $\tau < \tau^*$, every term satisfies $\tau^{-\Delta k} = (\tau^*/\tau)^{\Delta k} (\tau^*)^{-\Delta k} \ge (\tau^*/\tau)^{d_{\min}} (\tau^*)^{-\Delta k}$, so $\max_r g_r(x, \tau) \ge (\tau^*/\tau)^{d_{\min}} L^*$. Setting the right-hand side to $1$ yields~\eqref{eq:tau-lb}. For part~(2), applying the exact same supporting-hyperplane inequality jointly in $(x, \eps)$ at $(x^*, 0)$ gives $\max_r g_r(x, \eps; \tau^*) \ge 1 + 0^\top(x - x^*) + S_\eps \eps > 1$ whenever $S_\eps > 0$ and $\eps > 0$.
+\emph{(1)} Because $x \mapsto g_{r_j}(x, \tau_{\mathrm{LB}})$ is convex on $\R^K$ for fixed $\tau_{\mathrm{LB}} > 1$ (without requiring any lower bound on $\Delta k_{r_j,s}(x)$), the supporting-hyperplane inequality holds for every $x \in \mathcal{P}$:
+\[\begin{aligned}
+\max_r g_r(x, \tau_{\mathrm{LB}}) &\;\ge\; \sum_{j=1}^m \lambda_j g_{r_j}(x, \tau_{\mathrm{LB}}) \\
+&\;\ge\; \sum_{j=1}^m \lambda_j \bigl[g_{r_j}(x^*, \tau_{\mathrm{LB}}) + \nabla_x g_{r_j}(x^*, \tau_{\mathrm{LB}})^\top (x - x^*)\bigr] \;\ge\; L(\tau_{\mathrm{LB}}) \;>\; 1,
+\end{aligned}\]
+where the last step uses H\"older's inequality $|v^\top (x - x^*)| \le \|v\|_1 \|x - x^*\|_\infty \le \|v\|_1 R$.
+\emph{(2)} Every active recurrence $r_1,\dots,r_m$ has branching degree $d \le 7$, so $F(w)$ is completely independent of $w_8, w_9, \dots$ and depends only on $(w_1,\dots,w_7)$. For any $w \in \Mdeg(\infty)$, we have $w_1 \ge 0 = w_1^*$, $w_2 \ge 0 = w_2^*$, and $w_7 \le 1 = w_7^*$. By~\eqref{eq:lift-signs}, each boundary term is nonnegative: $\partial_{w_1} F(w^*)(w_1 - 0) \ge 0$, $\partial_{w_2} F(w^*)(w_2 - 0) \ge 0$, and $\partial_{w_7} F(w^*)(w_7 - 1) \ge 0$. Applying the supporting-hyperplane inequality to $F$ on $\R^7$ gives
+\[\begin{aligned}
+\max_r g_r(w, \tau_{\mathrm{LB}}) \;\ge\; F(w) &\;\ge\; F(w^*) + \sum_{i=3}^6 \frac{\partial F}{\partial w_i}(w^*)(w_i - w_i^*) \\
+&\qquad + \underbrace{\frac{\partial F}{\partial w_7}(w^*)(w_7 - 1)}_{\ge 0} + \underbrace{\frac{\partial F}{\partial w_1}(w^*) w_1}_{\ge 0} + \underbrace{\frac{\partial F}{\partial w_2}(w^*) w_2}_{\ge 0} \;\ge\; L(\tau_{\mathrm{LB}}) \;>\; 1.
+\end{aligned}\]
+\emph{(3)} Applying the same supporting-hyperplane inequality jointly in $(x, \eps)$ at $(x^*, 0; \tau^*)$ yields $\max_r g_r(x, \eps; \tau^*) \ge 1 + 0^\top(x - x^*) + S_\eps \eps > 1$ whenever $S_\eps > 0$ and $\eps > 0$.
 \end{proof}
 
 % ============================================================================
@@ -254,10 +285,10 @@ For any candidate base $\tau < \tau^*$, every term satisfies $\tau^{-\Delta k} =
 Every experiment in this paper is deterministic (fixed seeds) and executed end-to-end by \texttt{python3 scripts/reproduce\_all.py} in pure Python/NumPy:
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
     \item \textbf{Anchor Self-Check:} Evaluate all four published FGK weight vectors (SODA 2006 Theorems~4.1 and~4.2; JACM 2009 Theorems~4 and~5) via exact exhaustive recurrence enumeration, verifying both soundness and exact agreement with published bounds.
-    \item \textbf{Family Hierarchy Sweep:} Globally optimize $\F_1$, $\F_2$, $\F_3$ ($D=8$), $\F_4$ ($w_1, w_2 \ge 0$), and $\F_5^{\{3,4\}}$ on both FGK SODA 2006 Theorem~4.2 and FGK JACM 2009 Theorem~5 (plus $\F_1$ on SODA 2006 Theorem~4.1 and JACM 2009 Theorem~4) using $38$--$40$ epigraph bisection steps. For $\F_5^{\{3,4\}}$, we verify both the full-precision optimum and a rounded $6$-decimal certificate via exhaustive evaluation over all $6{,}419$ recurrences.
-    \item \textbf{$\eps$-Landscape Sweep:} Sweep $22$ fixed values $\eps \in [0, 0.0010]$ (step $5 \times 10^{-5}$ plus $\eps^* = 0.0004329$) on both SODA 2006 Theorem~4.2 and JACM 2009 Theorem~5, optimizing the remaining four degree weights to global optimality at each $\eps$.
-    \item \textbf{KKT Dual Certification:} Solve for simplex multipliers $\lambda_j > 0$ via exact Carath\'eodory active-set solves refined by Nesterov accelerated projected gradient on the simplex, verifying $\|\sum_j \lambda_j \nabla g_{r_j}\|_\infty < 10^{-15}$, $\tau_{\mathrm{LB}}$, and $S_\eps$.
-    \item \textbf{Independent Soundness Audit \& Graph Stress Test:} Audit all $20$ analytical soundness inequalities of Theorem~\ref{thm:e34-sound} independently of the optimizer, and run a $1{,}000$-graph Erd\H{o}s--R\'enyi Monte Carlo stress test ($n \in [8, 27]$, $p \in [0.15, 0.55]$) verifying normalization $\mu_{\{3,4\}}(G)/n \le 1$, edge deletion, vertex deletion, and concrete degree-$2$ foldings.
+    \item \textbf{Family Hierarchy Sweep:} Globally optimize $\F_1$, $\F_2$, $\F_3$ ($D=8$), $\F_4$ ($w_1, w_2 \ge 0$), and $\F_5^{\{3,4\}}$ (with $w_2 = \eps/2$) on both FGK SODA 2006 Theorem~4.2 and FGK JACM 2009 Theorem~5 (plus $\F_1$ on SODA 2006 Theorem~4.1 and JACM 2009 Theorem~4) using $38$--$40$ epigraph bisection steps. For $\F_5^{\{3,4\}}$, we verify both the full-precision optimum and a rounded $6$-decimal witness via exhaustive evaluation over all $6{,}419$ recurrences.
+    \item \textbf{$\eps$-Landscape Sweep:} Sweep $22$ fixed values $\eps \in [0, 0.0010]$ (step $5 \times 10^{-5}$ plus $\eps^* = 0.0004256$) on both SODA 2006 Theorem~4.2 and JACM 2009 Theorem~5, optimizing $(w_3, w_4, w_5, w_6)$ to global optimality at each $\eps$.
+    \item \textbf{Direct KKT Dual Certification:} Solve for simplex multipliers $\lambda_j > 0$ via exact Carath\'eodory active-set solves refined by Nesterov accelerated projected gradient on the simplex, directly bisecting for $\tau_{\mathrm{LB}} < \tau^*$ satisfying $L(\tau_{\mathrm{LB}}) \ge 1 + 10^{-12} > 1$ (Theorem~\ref{thm:kkt}), and verifying $\|\sum_j \lambda_j \nabla g_{r_j}\|_\infty < 10^{-15}$ and $S_\eps$.
+    \item \textbf{Independent Soundness Audit, Counterexample $G_1$, \& Sparse+Dense Graph Stress Test:} Audit all $117$ individual scalar inequalities ($14$ categories) of Theorem~\ref{thm:e34-sound} independently of the optimizer; test explicit degree-$2$ folding on the $24$-vertex dominance-free degree-$2$ chain graph $G_1$ (confirming that $w_2 = 0$ fails by $-\eps$ while $w_2 = \eps/2$ yields drop $0.0 \ge 0$); and run a $1{,}000$-graph Erd\H{o}s--R\'enyi stress test ($500$ sparse graphs $p \in [0.06, 0.22]$ generating abundant adjacent degree-$2$ pairs plus $500$ medium/dense graphs $p \in [0.20, 0.55]$, $n \in [10, 29]$) verifying normalization, edge deletion, vertex deletion, and all degree-$2$ foldings.
     \item \textbf{25-Seed Multi-Start Stability Benchmark:} Compare four independent optimizers---Quasiconvex Ellipsoid, Adaptive Pattern Search, Nelder--Mead Simplex, and Differential Evolution (DE/rand/1/bin)---from $25$ identical strictly feasible random starting points on both $\F_1$ (4D) and $\F_5^{\{3,4\}}$ (5D).
 \end{enumerate}
 
@@ -289,11 +320,11 @@ FGK JACM '09 Thm.~5~\cite{FGK09jacm}   & $7{,}146$  & $2^{0.287n}$ & $1.21929006
 
 \subsection{Certified Degree-Only Optimality Barriers and Strict $\F_5^{\{3,4\}}$ Separation}
 
-Table~\ref{tab:families} and Figure~\ref{fig:family-comp} present our core empirical and theoretical findings across the full five-family hierarchy $\F_1$--$\F_5^{\{3,4\}}$:
+Table~\ref{tab:families} and Figure~\ref{fig:family-comp} present our core empirical and theoretical findings across the full five-family hierarchy $\F_1$--$\F_5^{\{3,4\}}$ (using unified weight notation $w_i$ across both benchmarks):
 
 \begin{table}[t]
 \centering
-\caption{Global optima across measure families $\F_1$--$\F_5^{\{3,4\}}$ on FGK SODA 2006 (Theorem~4.2) and FGK JACM 2009 (Theorem~5). Every degree-only relaxation ($\F_1$--$\F_4$) collapses identically to the KKT-certified barrier; only $\F_5^{\{3,4\}}$ on SODA 2006 strictly breaks past it.}
+\caption{Global optima across measure families $\F_1$--$\F_5^{\{3,4\}}$ on FGK SODA 2006 (Theorem~4.2) and FGK JACM 2009 (Theorem~5). Every degree-only relaxation ($\F_1$--$\F_4$) collapses identically to the directly certified KKT barrier ($L(\tau_{\mathrm{LB}}) > 1$); only $\F_5^{\{3,4\}}$ ($w_2 = \eps/2$) on SODA 2006 strictly breaks past it.}
 \label{tab:families}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -307,15 +338,15 @@ Table~\ref{tab:families} and Figure~\ref{fig:family-comp} present our core empir
  & $\F_2$ ($D=7$, free mono.) & $4$ & $1.2202038557$ & $0.28712219$ & $0$ (identical to $\F_1$) \\
  & $\F_3$ ($D=8$, $70{,}147$ recs) & $5$ & $1.2202038557$ & $0.28712219$ & $0$ ($w_7^* = 1.000000$) \\
  & $\F_4$ ($D=7$, $w_1,w_2 \ge 0$) & $6$ & $1.2202038557$ & $0.28712219$ & $0$ ($w_1^* = w_2^* = 0$) \\
- & $\F_5^{\{3,4\}}$ (6-dec witness) & $5$ & $\mathbf{1.2201915720}$ & $\mathbf{0.28710767}$ & $\mathbf{-1.23 \times 10^{-5}}$ (hand-checkable) \\
- & $\F_5^{\{3,4\}}$ (exact opt.) & $5$ & $\mathbf{1.2201911388}$ & $\mathbf{0.28710716}$ & $\mathbf{-1.27 \times 10^{-5}}$ ($\tau_{\mathrm{LB}}=1.22019114$) \\
+ & $\F_5^{\{3,4\}}$ (6-dec witness) & $5$ & $\mathbf{1.2201946651}$ & $\mathbf{0.28711133}$ & $\mathbf{-9.19 \times 10^{-6}}$ ($w_2=\eps/2$, hand-checkable) \\
+ & $\F_5^{\{3,4\}}$ (exact opt.) & $5$ & $\mathbf{1.2201943835}$ & $\mathbf{0.28711100}$ & $\mathbf{-9.47 \times 10^{-6}}$ ($\tau_{\mathrm{LB}}=1.22019438$) \\
 \midrule
 \multirow{6}{*}{\shortstack[l]{JACM '09\\Thm.~5}}
  & Published (6-dec) & $4$ & $1.2192900584$ & $0.28604137$ & $+2.74 \times 10^{-6}$ (above barrier) \\
  & $\F_1$ ($D=7$, concave) & $4$ & $1.2192873136$ & $0.28603812$ & $\tau_{\mathrm{LB}} = 1.21928731$ ($\eta_\infty = 6.6\times 10^{-17}$) \\
  & $\F_2$ ($D=7$, free mono.) & $4$ & $1.2192873136$ & $0.28603812$ & $0$ (identical to $\F_1$) \\
- & $\F_3$ ($D=8$, $33{,}711$ recs) & $5$ & $1.2192873136$ & $0.28603812$ & $0$ ($\alpha_7^* = 1.000000$) \\
- & $\F_4$ ($D=7$, $\alpha_1,\alpha_2 \ge 0$) & $6$ & $1.2192873136$ & $0.28603812$ & $0$ ($\alpha_1^* = \alpha_2^* = 0$) \\
+ & $\F_3$ ($D=8$, $33{,}711$ recs) & $5$ & $1.2192873136$ & $0.28603812$ & $0$ ($w_7^* = 1.000000$) \\
+ & $\F_4$ ($D=7$, $w_1,w_2 \ge 0$) & $6$ & $1.2192873136$ & $0.28603812$ & $0$ ($w_1^* = w_2^* = 0$) \\
  & $\F_5^{\{3,4\}}$ (exact opt.) & $5$ & $1.2192873136$ & $0.28603812$ & $0$ ($\eps^* = 0$, $S_\eps = +0.2266 > 0$) \\
 \bottomrule
 \end{tabular}
@@ -324,45 +355,46 @@ Table~\ref{tab:families} and Figure~\ref{fig:family-comp} present our core empir
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/fig1_family_comparison.pdf}
-\caption{Comparison of published FGK SODA 2006 (Theorem~4.2) weights against automated global optima across measure families $\F_1$--$\F_5^{\{3,4\}}$. Every degree-only relaxation ($\F_1$--$\F_4$) hits the exact KKT lower-bound barrier $\tau_{\mathrm{LB}}(\Mdeg(\infty)) = 1.22020386$ (red dashed line), whereas $\F_5^{\{3,4\}}$---both at full precision ($1.22019114$) and as a $6$-decimal rounded witness ($1.22019157$)---strictly breaks past the entire degree-only space.}
+\caption{Comparison of published FGK SODA 2006 (Theorem~4.2) weights against automated global optima across measure families $\F_1$--$\F_5^{\{3,4\}}$. Every degree-only relaxation ($\F_1$--$\F_4$) hits the exact KKT lower-bound barrier $\tau_{\mathrm{LB}}(\Mdeg(\infty)) = 1.22020386$ (red dashed line), whereas the repaired $\F_5^{\{3,4\}}$ measure ($w_2 = \eps/2$)---both at full precision ($1.22019438$) and as a $6$-decimal rounded witness ($1.22019467$)---strictly breaks past the entire degree-only space.}
 \label{fig:family-comp}
 \end{figure}
 
 \paragraph{Collapse of All Degree-Only Relaxations ($\F_1 = \F_2 = \F_3 = \F_4$).}
-On both FGK SODA 2006 Theorem~4.2 and FGK JACM 2009 Theorem~5, removing concavity ($\F_2$), freeing $w_7 \le 1$ ($\F_3$), and freeing $w_1, w_2 \ge 0$ ($\F_4$) yield \emph{zero} improvement to $10$ significant figures. The KKT dual certificates explain why: on SODA 2006, five recurrences---one at each degree $d \in \{3, 4, 5, 6, 7\}$---are simultaneously tight to $10^{-14}$ with strictly positive multipliers $\lambda = (0.294526, 0.251928, 0.196900, 0.207906, 0.048740)$ and stationarity residual $\|\sum_j \lambda_j \nabla g_{r_j}\|_\infty = 3.09 \times 10^{-17}$, certifying $\tau_{\mathrm{LB}} = 1.22020385573735$. Because lowering $w_7 < 1$ strictly weakens the active $d=7$ recurrence while raising $w_1, w_2 > 0$ strictly weakens the $d=3$ and $d=4$ drops, no degree-only measure in $\Mdeg(\infty)$ can achieve $\tau < 1.2202038557$.
+On both FGK SODA 2006 Theorem~4.2 and FGK JACM 2009 Theorem~5, removing concavity ($\F_2$), freeing $w_7 \le 1$ ($\F_3$), and freeing $w_1, w_2 \ge 0$ ($\F_4$) yield \emph{zero} improvement to $10$ significant figures. Theorem~\ref{thm:kkt}(1)--(2) certifies this globally: on SODA 2006, five recurrences---one at each degree $d \in \{3, 4, 5, 6, 7\}$---are simultaneously tight to $10^{-14}$ with strictly positive multipliers $\lambda = (0.294526, 0.251928, 0.196900, 0.207906, 0.048740)$ and stationarity residual $\|\sum_j \lambda_j \nabla g_{r_j}\|_\infty = 3.09 \times 10^{-17}$, directly certifying $L(\tau_{\mathrm{LB}}) = 1.000000000001 > 1$ at $\tau_{\mathrm{LB}} = 1.2202038557$. Moreover, the boundary partial derivatives satisfy $\partial_{w_7} F(w^*) = -0.5620 < 0$, $\partial_{w_2} F(w^*) = +0.0330 > 0$, and $\partial_{w_1} F(w^*) = +0.0546 > 0$, fulfilling~\eqref{eq:lift-signs} and rigorously lifting the lower bound to all of $\Mdeg(\infty)$ under the fixed FGK recurrence framework.
 
-\paragraph{Strict Separation of $\F_5^{\{3,4\}}$ on FGK SODA 2006.}
-In sharp contrast, freeing $\eps \ge 0$ in $\F_5^{\{3,4\}}$ yields a unique global optimum at
+\paragraph{Strict Separation of $\F_5^{\{3,4\}}$ ($w_2 = \eps/2$) on FGK SODA 2006.}
+Freeing $\eps \ge 0$ with $w_2 = \eps/2$ in $\F_5^{\{3,4\}}$ yields a unique global optimum at
+\[\begin{aligned}
+x^*_{\{3,4\}} &\;=\; (w_3, w_4, w_5, w_6, \eps) \;=\; (0.51250340,\; 0.77732681,\; 0.92274199,\; 0.98409776,\; 0.00042563),\\
+w_2^* &\;=\; \tfrac{1}{2}\eps^* \;=\; 0.00021282,
+\end{aligned}\]
+achieving $\tau^*_{\{3,4\}} = \mathbf{1.2201943835}$ ($\Ostar(2^{0.28711100n})$) across all $6{,}419$ exhaustive coupled recurrences, with \emph{six} simultaneously tight recurrences ($d=7$, $d=6$, $d=5$, $d=4$ $m=(0,4)$, $d=4$ $m=(1,3)$, and $d=3$) directly certified by KKT multipliers with stationarity residual $5.77 \times 10^{-17}$ and $\tau_{\mathrm{LB}}(\F_5^{\{3,4\}}) = 1.2201943835$ ($L(\tau_{\mathrm{LB}}) > 1$). Rounding $x^*_{\{3,4\}}$ to six decimal places yields the clean hand-verifiable witness
 \[
-x^*_{\{3,4\}} \;=\; (w_3, w_4, w_5, w_6, \eps) \;=\; (0.51240060,\; 0.77729164,\; 0.92272936,\; 0.98409312,\; 0.00043290),
+x^{\mathrm{round6}}_{\{3,4\}} \;=\; (0.512503,\; 0.777327,\; 0.922742,\; 0.984098,\; 0.000426), \quad w_2 = 0.000213,
 \]
-achieving $\tau^*_{\{3,4\}} = \mathbf{1.2201911388}$ ($\Ostar(2^{0.28710716n})$) across all $6{,}419$ exhaustive coupled recurrences, with \emph{six} simultaneously tight recurrences ($d=7$, $d=6$, $d=5$, $d=4$ $m=(0,4)$, $d=4$ $m=(1,3)$, and $d=3$) certified by KKT multipliers with stationarity residual $8.33 \times 10^{-17}$ and $\tau_{\mathrm{LB}}(\F_5^{\{3,4\}}) = 1.2201911388$. Rounding $x^*_{\{3,4\}}$ to six decimal places yields the clean hand-verifiable certificate
-\[
-x^{\mathrm{round6}}_{\{3,4\}} \;=\; (0.512401,\; 0.777292,\; 0.922729,\; 0.984093,\; 0.000433),
-\]
-which achieves $\tau = \mathbf{1.2201915720}$ ($\Ostar(2^{0.28710767n})$)---still beating the certified degree-only barrier by $1.23 \times 10^{-5}$ and FGK's published weights by $7.42 \times 10^{-5}$. The mechanism is transparent: the $+8\eps$ bonus in both branches of $d=4, m=(0,4)$ lets $w_4$ drop from $0.777944$ to $0.777292$ ($-6.52 \times 10^{-4}$), which enlarges $\Delta w_5 = w_5 - w_4$ enough to more than offset the $-24\eps$ penalty in $d=5$, cascading upward through $w_5 \downarrow \to \Delta w_6 \uparrow \to w_6 \downarrow \to \Delta w_7 \uparrow$ until the secondary $d=4, m=(1,3)$ recurrence (which only receives $(+4\eps, +2\eps)$) becomes the sixth tight facet at $\eps^* = 0.00043290$.
+which achieves $\tau = \mathbf{1.2201946651}$ ($\Ostar(2^{0.28711133n})$)---still beating the certified degree-only barrier by $9.19 \times 10^{-6}$ and FGK's published weights by $7.11 \times 10^{-5}$. The mechanism is transparent: the $+8\eps$ bonus in both branches of $d=4, m=(0,4)$ lets $w_4$ drop from $0.777944$ to $0.777327$ ($-6.17 \times 10^{-4}$), enlarging $\Delta w_5$ enough to more than offset both the $-24\eps$ penalty in $d=5$ and the $-1.5\eps / -2\eps$ cost of $w_2 = \eps/2$ in $d=3$, cascading upward through $w_5 \downarrow \to \Delta w_6 \uparrow \to w_6 \downarrow \to \Delta w_7 \uparrow$ until $d=4, m=(1,3)$ activates as the sixth tight facet at $\eps^* = 0.00042563$.
 
-\paragraph{Independent Soundness Audit and $1{,}000$-Graph Stress Test.}
-Both $x^*_{\{3,4\}}$ and $x^{\mathrm{round6}}_{\{3,4\}}$ pass all $20$ inequalities of Theorem~\ref{thm:e34-sound} with substantial safety margins (minimum non-trivial slack $0.015907$ on $\Delta_7 = 1 - w_6$, and $0.000433$ on $\eps \ge 0$; full audit table in Appendix~\ref{app:certificate}). Across $1{,}000$ random Erd\H{o}s--R\'enyi graphs ($325$ concrete degree-$2$ foldings tested), we observed $\max \mu_{\{3,4\}}(G)/n = 1.000000$, minimum edge-deletion drop $0.000000$, minimum vertex-deletion drop $0.000000$, and minimum degree-$2$ folding drop $+0.246644 > 0$ (zero violations).
+\paragraph{Independent Soundness Audit, Counterexample $G_1$, and Sparse+Dense Graph Stress Test.}
+Both $x^*_{\{3,4\}}$ and $x^{\mathrm{round6}}_{\{3,4\}}$ pass all $117$ scalar inequalities ($14$ audit categories) of Theorem~\ref{thm:e34-sound}, with exact tight slack $0.000000$ on $2w_2 - \eps \ge 0$ at $a=2, b \in \{3,4\}$ and strictly positive slacks everywhere else (full audit table in Appendix~\ref{app:certificate}). On the explicit $24$-vertex dominance-free degree-$2$ chain graph $G_1$, setting $w_2 = 0$ confirms the violation ($\Delta\mu = -\eps = -0.000426 < 0$ when folding either $v$ or $u_1$), whereas our repaired measure $w_2 = \eps/2$ yields exact drop $\Delta\mu = 0.000000 \ge 0$ on both foldings. Across $1{,}000$ sparse and dense random Erd\H{o}s--R\'enyi graphs ($1{,}535$ concrete degree-$2$ foldings tested, including $566$ adjacent degree-$2$ pairs $a=2$), we observed $\max \mu_{\{3,4\}}(G)/n = 1.000000$, minimum edge-deletion drop $0.000000$, minimum vertex-deletion drop $0.000000$, and minimum degree-$2$ folding drop $0.000000$ (within $1.8 \times 10^{-15}$ floating-point precision; zero violations).
 
 \subsection{Regime Contrast: Why $\eps^* > 0$ on SODA 2006 vs.\ $\eps^* = 0$ on JACM 2009}
 
-Figure~\ref{fig:eps-landscape} displays the optimal base $\tau^*(\eps)$ as a function of $\eps \in [0, 0.0010]$ for both algorithms, revealing a striking structural dichotomy predicted identically by Theorem~\ref{thm:kkt}:
+Figure~\ref{fig:eps-landscape} displays the optimal base $\tau^*(\eps)$ as a function of $\eps \in [0, 0.0010]$ for both algorithms, revealing a striking structural dichotomy predicted identically by Theorem~\ref{thm:kkt}(3):
 \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
-    \item \textbf{FGK SODA 2006 (Theorem~4.2):} The dual-weighted directional derivative at $\eps = 0^+$ is $S_\eps = \mathbf{-0.068176 < 0}$, because the active $d=4$ bottleneck ($m=(0,4)$, weight $\lambda_4 = 0.2079$) receives $(+8\eps, +8\eps)$ in both branches, outweighing the $-24\eps$ Branch-2 penalty on $d=5$ ($\lambda_5 = 0.1969$). Consequently, $\tau^*(\eps)$ dips linearly below the degree-only barrier for $\eps \in (0, 0.00069)$, reaching its global minimum at $\eps^* = 0.00043290$ where the $d=4, m=(1,3)$ facet activates.
-    \item \textbf{FGK JACM 2009 (Theorem~5):} Dropping degree-$3$/$4$ folding alters the active recurrence basis. Two $d=4$ recurrences become tight simultaneously ($M=0, m=(4,0), \mathrm{in}=2, \mathrm{out}=4$ with $\lambda = 0.1403$ and $(+8\eps, -4\eps)$; and $M \ne \emptyset, m=(0,4), \mathrm{in}=4, \mathrm{out}=4$ with $\lambda = 0.1379$ and $(+2\eps, 0)$), while $d=5$ ($\mathrm{in}=6, \mathrm{out}=8, h_{\mathrm{req}}=2$, $\lambda = 0.2046$) absorbs $-27\eps$ and $d=6$ ($\mathrm{in}=10, \mathrm{out}=10, h_{\mathrm{req}}=2$, $\lambda = 0.2488$) absorbs $-4\eps$. Their dual-weighted sum is $S_\eps = \mathbf{+0.226632 > 0}$, certifying by Theorem~\ref{thm:kkt}(2) that $\tau^*(\eps)$ increases strictly for all $\eps > 0$ and $\eps^* = 0$ is globally optimal.
+    \item \textbf{FGK SODA 2006 (Theorem~4.2):} Even after paying the $w_2 = \eps/2$ cost on $d=3$ ($+0.016487$), the dual-weighted directional derivative at $\eps = 0^+$ remains strictly negative: $S_\eps = \mathbf{-0.051689 < 0}$, because the active $d=4$ bottleneck ($m=(0,4)$, weight $\lambda_4 = 0.2079$) receives $(+8\eps, +8\eps)$ ($-0.331016$), outweighing the $-24\eps$ Branch-2 penalty on $d=5$ ($+0.262839$) plus $d=3$. Consequently, $\tau^*(\eps)$ dips linearly below the degree-only barrier for $\eps \in (0, 0.00060)$, reaching its global minimum at $\eps^* = 0.00042563$.
+    \item \textbf{FGK JACM 2009 (Theorem~5):} Dropping degree-$3$/$4$ folding alters the active recurrence basis. Two $d=4$ recurrences become tight simultaneously ($M=0, m=(4,0), \mathrm{in}=2, \mathrm{out}=4$ with $\lambda = 0.1403$ and $(+8\eps, -4\eps)$; and $M \ne \emptyset, m=(0,4), \mathrm{in}=4, \mathrm{out}=4$ with $\lambda = 0.1379$ and $(+2\eps, 0)$), while $d=5$ ($\mathrm{in}=6, \mathrm{out}=8, h_{\mathrm{req}}=2$, $\lambda = 0.2046$) absorbs $-27\eps$ and $d=6$ ($\mathrm{in}=10, \mathrm{out}=10, h_{\mathrm{req}}=2$, $\lambda = 0.2488$) absorbs $-4\eps$. Their dual-weighted sum is $S_\eps = \mathbf{+0.226632 > 0}$ (even before adding any $w_2 = \eps/2$ penalty), certifying by Theorem~\ref{thm:kkt}(3) that $\tau^*(\eps)$ increases strictly for all $\eps > 0$ and $\eps^* = 0$ is globally optimal. Moreover, screening all other symmetric edge-degree pairs $\eta_{3,3}, \eta_{4,4}, \eta_{5,5}, \eta_{5,6}, \eta_{6,6}$ via~\eqref{eq:dual-slope} on JACM 2009 Theorem~5 likewise yields strictly positive slopes ($+0.0442$ to $+1.9808$), indicating that JACM 2009 resists single edge-pair extensions altogether.
 \end{itemize}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/fig2_eps_landscape.pdf}
-\caption{Optimal branching base $\tau^*(\eps)$ across $\eps \in [0, 0.0010]$. \textbf{(a)} On FGK SODA 2006 (Theorem~4.2), the KKT directional slope is negative ($S_\eps = -0.0682 < 0$), creating a strict improvement basin below the degree-only barrier with global minimum at $\eps^* = 0.000433$. \textbf{(b)} On FGK JACM 2009 (Theorem~5), the KKT slope is strictly positive ($S_\eps = +0.2266 > 0$), certifying $\eps^* = 0$ globally.}
+\caption{Optimal branching base $\tau^*(\eps)$ across $\eps \in [0, 0.0010]$. \textbf{(a)} On FGK SODA 2006 (Theorem~4.2) with $w_2 = \eps/2$, the KKT directional slope is negative ($S_\eps = -0.0517 < 0$), creating a strict improvement basin below the degree-only barrier with global minimum at $\eps^* = 0.000426$. \textbf{(b)} On FGK JACM 2009 (Theorem~5), the KKT slope is strictly positive ($S_\eps = +0.2266 > 0$), certifying $\eps^* = 0$ globally.}
 \label{fig:eps-landscape}
 \end{figure}
 
 \subsection{Multi-Start Stability Across Four Optimizers}
 
-Table~\ref{tab:stability} and Figure~\ref{fig:stability} report the $25$-seed multi-start comparison across all four optimizers on FGK SODA 2006 Theorem~4.2 ($\F_1$ and $\F_5^{\{3,4\}}$). Quasiconvex Epigraph Bisection + Symmetrized Ellipsoid achieves \textbf{$25/25$ ($100\%$)} convergence to full $8$-digit global optimality on both $\F_1$ and $\F_5^{\{3,4\}}$ (beating the degree-only barrier on $25/25$ runs with zero variance). By contrast, all three derivative-free baselines exhibit severe premature stagnation: on $\F_1$, Pattern Search hits within $10^{-5}$ on only $2/25$ seeds while Nelder--Mead and Differential Evolution hit $0/25$; on $\F_5^{\{3,4\}}$, Pattern Search crosses the degree-only barrier on $4/25$ seeds ($1/25$ within $2\times 10^{-6}$ of $\tau^*_{\{3,4\}}$), while Nelder--Mead and Differential Evolution each cross the barrier on only $1/25$ seeds ($0/25$ within $2\times 10^{-6}$).
+Table~\ref{tab:stability} and Figure~\ref{fig:stability} report the $25$-seed multi-start comparison across all four optimizers on FGK SODA 2006 Theorem~4.2 ($\F_1$ and repaired $\F_5^{\{3,4\}}$). Quasiconvex Epigraph Bisection + Symmetrized Ellipsoid achieves \textbf{$25/25$ ($100\%$)} convergence to full $8$-digit global optimality on both $\F_1$ and $\F_5^{\{3,4\}}$ (beating the degree-only barrier on $25/25$ runs with zero variance). By contrast, all three derivative-free baselines exhibit severe premature stagnation: on $\F_1$, Pattern Search hits within $10^{-5}$ on only $2/25$ seeds while Nelder--Mead and Differential Evolution hit $0/25$; on $\F_5^{\{3,4\}}$, Pattern Search crosses the degree-only barrier on $3/25$ seeds ($3/25$ within $2\times 10^{-6}$ of $\tau^*_{\{3,4\}}$), while Nelder--Mead and Differential Evolution each cross the barrier on only $1/25$ seeds ($0/25$ within $2\times 10^{-6}$).
 
 \begin{table}[t]
 \centering
@@ -375,16 +407,16 @@ Table~\ref{tab:stability} and Figure~\ref{fig:stability} report the $25$-seed mu
 \textbf{Family} & \textbf{Optimizer} & \textbf{Min $\tau$} & \textbf{Median $\tau$} & \textbf{Max $\tau$} & \textbf{Beat $\Mdeg$} & \textbf{Hit} & \textbf{Mean Time} \\
 \midrule
 \multirow{4}{*}{$\F_1$ (4D)}
- & Quasiconvex Ellipsoid & $\mathbf{1.22020386}$ & $\mathbf{1.22020386}$ & $\mathbf{1.22020386}$ & --- & $\mathbf{25/25}$ & $4.75\text{ s}$ \\
- & Pattern Search        & $1.22020412$ & $1.22192843$ & $1.23029133$ & --- & $2/25$  & $0.35\text{ s}$ \\
- & Nelder--Mead Simplex  & $1.22026896$ & $1.22129703$ & $1.23205463$ & --- & $0/25$  & $0.20\text{ s}$ \\
+ & Quasiconvex Ellipsoid & $\mathbf{1.22020386}$ & $\mathbf{1.22020386}$ & $\mathbf{1.22020386}$ & --- & $\mathbf{25/25}$ & $4.87\text{ s}$ \\
+ & Pattern Search        & $1.22020412$ & $1.22192843$ & $1.23029133$ & --- & $2/25$  & $0.37\text{ s}$ \\
+ & Nelder--Mead Simplex  & $1.22026896$ & $1.22129703$ & $1.23205463$ & --- & $0/25$  & $0.21\text{ s}$ \\
  & Differential Evol.    & $1.22027712$ & $1.22052023$ & $1.23205463$ & --- & $0/25$  & $0.18\text{ s}$ \\
 \midrule
 \multirow{4}{*}{$\F_5^{\{3,4\}}$ (5D)}
- & Quasiconvex Ellipsoid & $\mathbf{1.22019114}$ & $\mathbf{1.22019114}$ & $\mathbf{1.22019114}$ & $\mathbf{25/25}$ & $\mathbf{25/25}$ & $0.96\text{ s}$ \\
- & Pattern Search        & $1.22019236$ & $1.22308692$ & $1.22860304$ & $4/25$  & $1/25$  & $0.12\text{ s}$ \\
- & Nelder--Mead Simplex  & $1.22020039$ & $1.22284916$ & $1.24107480$ & $1/25$  & $0/25$  & $0.04\text{ s}$ \\
- & Differential Evol.    & $1.22020209$ & $1.22023329$ & $1.24629615$ & $1/25$  & $0/25$  & $0.13\text{ s}$ \\
+ & Quasiconvex Ellipsoid & $\mathbf{1.22019438}$ & $\mathbf{1.22019438}$ & $\mathbf{1.22019438}$ & $\mathbf{25/25}$ & $\mathbf{25/25}$ & $0.91\text{ s}$ \\
+ & Pattern Search        & $1.22019507$ & $1.22213804$ & $1.22860304$ & $3/25$  & $3/25$  & $0.12\text{ s}$ \\
+ & Nelder--Mead Simplex  & $1.22020256$ & $1.22178435$ & $1.24107480$ & $1/25$  & $0/25$  & $0.04\text{ s}$ \\
+ & Differential Evol.    & $1.22020088$ & $1.22022112$ & $1.24629615$ & $1/25$  & $0/25$  & $0.13\text{ s}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -392,7 +424,7 @@ Table~\ref{tab:stability} and Figure~\ref{fig:stability} report the $25$-seed mu
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/fig3_stability_convergence.pdf}
-\caption{\textbf{(a)} Suboptimality gap $\tau - \tau^*_{\{3,4\}}$ across $25$ random starts on $\F_5^{\{3,4\}}$ (horizontal black bars denote medians; red dashed line denotes the degree-only barrier $\tau^*_{\mathrm{deg}} - \tau^*_{\{3,4\}} = 1.27\times 10^{-5}$). Only Quasiconvex Ellipsoid reliably resolves the sharp $6$-facet KKT vertex ($25/25$). \textbf{(b)} Geometric convergence of epigraph bisection on $\F_1$ (4D) and $\F_5^{\{3,4\}}$ (5D), reaching $<10^{-11}$ accuracy in $32$ iterations.}
+\caption{\textbf{(a)} Suboptimality gap $\tau - \tau^*_{\{3,4\}}$ across $25$ random starts on $\F_5^{\{3,4\}}$ (horizontal black bars denote medians; red dashed line denotes the degree-only barrier $\tau^*_{\mathrm{deg}} - \tau^*_{\{3,4\}} = 9.47\times 10^{-6}$; exact zero gaps are floored at $10^{-10}$ for log-scale display). Only Quasiconvex Ellipsoid reliably resolves the sharp $6$-facet KKT vertex ($25/25$). \textbf{(b)} Geometric convergence of epigraph bisection on $\F_1$ (4D) and $\F_5^{\{3,4\}}$ (5D), reaching $<10^{-11}$ accuracy in $32$ iterations (zero-gap values floored at $10^{-12}$).}
 \label{fig:stability}
 \end{figure}
 
@@ -401,19 +433,19 @@ Table~\ref{tab:stability} and Figure~\ref{fig:stability} report the $25$-seed mu
 \label{sec:discussion}
 
 \paragraph{Closing the Automation Loop with Clinch et al.\ (2025).}
-Our results demonstrate how automated measure optimization and KKT dual diagnostics naturally complement automated branching-rule discovery~\cite{Clinch2025}. In \textsc{GenSA}~\cite{Clinch2025}, candidate rule sets are evaluated against a fixed human-chosen measure, which risks discarding superior rule sets simply because the human measure is misaligned with their new bottlenecks. Embedding a sub-second quasiconvex ellipsoid solver inside the rule-search inner loop eliminates this blind spot, while our dual directional slope $S_\eps$ (Theorem~\ref{thm:kkt}) serves as an $O(1)$ screening oracle: whenever a rule set hits a degree-only KKT barrier, computing $S_\phi = \sum_j \lambda_j \partial_\phi g_{r_j}$ for any candidate local feature $\phi(G)$ (edge pairs, triangles, $4$-cycles, or connected-component indicators) immediately reveals whether $\phi$ can strictly beat $\Mdeg(\infty)$ without running a single nonlinear optimization.
+Our results demonstrate how automated measure optimization and KKT dual diagnostics naturally complement automated branching-rule discovery~\cite{Clinch2025}. In \textsc{GenSA}~\cite{Clinch2025}, candidate rule sets are evaluated against a fixed human-chosen measure, which risks discarding superior rule sets simply because the human measure is misaligned with their new bottlenecks. Embedding a sub-second quasiconvex ellipsoid solver inside the rule-search inner loop eliminates this blind spot, while our dual directional slope $S_\eps$ (Theorem~\ref{thm:kkt}(3)) serves as an $O(1)$ screening oracle: whenever a rule set hits a degree-only KKT barrier, computing $S_\phi = \sum_j \lambda_j \partial_\phi g_{r_j}$ for any candidate local feature $\phi(G)$ (edge pairs, triangles, $4$-cycles, or connected-component indicators) immediately reveals whether $\phi$ can strictly beat $\Mdeg(\infty)$ without running a single nonlinear optimization.
 
 \paragraph{Why Derivative-Free Heuristics Stall on M\&C Landscapes.}
 A key practical takeaway from Table~\ref{tab:stability} is that M\&C minimax objectives are \emph{geometrically hostile} to black-box derivative-free optimizers. At a non-degenerate optimum in $\R^K$, $K+1$ smooth exponential hypersurfaces intersect in a razor-sharp non-differentiable valley ($5$ facets in $\F_1$, $6$ facets in $\F_5^{\{3,4\}}$). Along these ridges, coordinate steps, simplex reflections, and population differences almost surely step onto a steeper facet, causing early step-size collapse---a phenomenon that also explains why manual tuning rarely ventures beyond $4$ degree parameters. Exploiting quasiconvexity via exact subgradient cutting planes turns this weakness into a strength: every violated recurrence directly provides a valid separating hyperplane cutting half the remaining ellipsoid volume.
 
 \paragraph{Honest Scope, Limitations, and Future Directions.}
-We emphasize two important caveats. First, our absolute improvement over FGK SODA 2006's published weights ($\Delta\tau = -7.47\times 10^{-5}$, or $-1.27\times 10^{-5}$ past $\Mdeg(\infty)$) is tiny in practical asymptotic terms and does not alter the $3$-decimal headline $\Ostar(2^{0.288n})$ (which already held at $2^{0.2872n}$). Its scientific significance is \emph{methodological and structural}: paired with a machine-precision KKT lower bound ruling out all of $\Mdeg(\infty)$, it establishes a strict, completely audited separation between vertex-degree potentials and edge-weighted potentials on a canonical fixed algorithm. Second, as our JACM 2009 negative result ($\eps^* = 0$) proves, edge-pair benefits are highly sensitive to the underlying reduction rules. Extending our automated KKT-guided feature screening to higher-order local motifs (such as triangle counts, induced $P_3$/$C_4$ counts, or $(3,3)$-edge weights specifically tailored to JACM 2009 and Xiao--Nagamochi~\cite{XiaoNagamochi2017})---and coupling it jointly with automated rule synthesis~\cite{Clinch2025}---is a compelling avenue for future work.
+We emphasize three important caveats. First, our absolute improvement over FGK SODA 2006's published weights ($\Delta\tau = -7.14\times 10^{-5}$, or $-9.47\times 10^{-6}$ past $\Mdeg(\infty)$) is tiny in practical asymptotic terms and does not alter the $3$-decimal headline $\Ostar(2^{0.288n})$ (which already held at $2^{0.2872n}$). Its scientific significance is \emph{methodological and structural}: paired with a directly certified KKT lower bound ruling out all of $\Mdeg(\infty)$ under the fixed FGK recurrence model, it establishes a strict separation between vertex-degree potentials and edge-weighted potentials. Second, as noted in Remark~\ref{rem:folding} and Theorem~\ref{thm:e34-sound}, while our repaired measure ($w_2 = \eps/2$) is unconditionally graph-sound for normalization, deletions, dominance, and \emph{all} degree-$2$ foldings, the degree-$3$/$4$ folding rules of FGK SODA 2006 itself can increase external $N^2(v)$ degrees when a neighbor participates in multiple anti-edges; thus our SODA 2006 separation holds within FGK SODA 2006's published algebraic recurrence model. Third, as our JACM 2009 negative result ($\eps^* = 0$ across $\eta_{3,4}$ and all other edge-pair weights) demonstrates, edge-pair benefits are tightly coupled to the underlying reduction rules. Extending KKT-guided screening to richer local motifs (e.g., triangles, induced $P_3$/$C_4$ counts, or component-size potentials on JACM 2009 and Xiao--Nagamochi~\cite{XiaoNagamochi2017})---and coupling it jointly with automated rule synthesis~\cite{Clinch2025}---is a compelling direction for future work.
 
 % ============================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented an end-to-end automated Measure \& Conquer optimization, soundness-auditing, and KKT dual-certification framework evaluated on the classic MIS branching algorithms of Fomin, Grandoni, and Kratsch~\cite{FGK06soda,FGK09jacm}. After exactly reproducing all four published FGK benchmarks, we certified machine-precision global optimality barriers across the entire infinite-dimensional space of degree-only measures $\Mdeg(\infty)$ ($1.22020386$ on SODA 2006 Theorem~4.2; $1.21928731$ on JACM 2009 Theorem~5), discovered and rigorously audited a 1-parameter $\{3,4\}$-edge-weighted measure $\F_5^{\{3,4\}}$ that strictly breaks past the degree-only barrier on SODA 2006 ($1.22019114$, with a 6-decimal hand-verifiable witness at $1.22019157$), proved via KKT duality why the same feature has global optimum $\eps^* = 0$ on JACM 2009, and demonstrated across $25$ random seeds why quasiconvex subgradient ellipsoid optimization achieves $100\%$ convergence where derivative-free heuristics stall. All code, tests, certificates, and figures are openly available at \url{https://github.com/JimmyWangJimmy/measure-and-conquer-automation} and reproducible via \texttt{python3 scripts/reproduce\_all.py}.
+We presented an end-to-end automated Measure \& Conquer optimization, soundness-auditing, and KKT dual-certification framework evaluated on the classic MIS branching algorithms of Fomin, Grandoni, and Kratsch~\cite{FGK06soda,FGK09jacm}. After exactly reproducing all four published FGK benchmarks, we certified machine-precision global optimality barriers directly via supporting hyperplanes across $\Mdeg(\infty)$ ($1.22020386$ on SODA 2006 Theorem~4.2; $1.21928731$ on JACM 2009 Theorem~5), discovered and rigorously audited a 1-parameter $\{3,4\}$-edge-weighted measure $\F_5^{\{3,4\}}$ with $w_2 = \eps/2$ that strictly breaks past the degree-only barrier within the SODA 2006 recurrence model ($1.22019438$, with a 6-decimal hand-verifiable witness at $1.22019467$), proved via KKT duality why $\eps^* = 0$ globally on JACM 2009, and demonstrated across $25$ random seeds why quasiconvex subgradient ellipsoid optimization achieves $100\%$ convergence where derivative-free heuristics stall. All code, tests, certificates, and figures are openly available at \url{https://github.com/JimmyWangJimmy/measure-and-conquer-automation} and reproducible via \texttt{python3 scripts/reproduce\_all.py}.
 
 \bibliographystyle{plain}
 \bibliography{references}
@@ -423,68 +455,74 @@ We presented an end-to-end automated Measure \& Conquer optimization, soundness-
 \section{Complete Self-Contained Third-Party Verification Certificate}
 \label{app:certificate}
 
-To allow any referee or reader to verify every soundness condition, branching recurrence, and optimality barrier independently by hand (without running our code), we provide the complete numerical witness for our $6$-decimal rounded $\F_5^{\{3,4\}}$ measure and the exact KKT dual certificates for $\F_1$ and $\F_5^{\{3,4\}}$.
+To allow any referee or reader to verify every soundness condition, branching recurrence, and optimality barrier independently by hand (without running our code), we provide the complete numerical witness for our $6$-decimal rounded $\F_5^{\{3,4\}}$ measure ($w_2 = \eps/2$) and the exact KKT dual certificates for $\F_1$ and $\F_5^{\{3,4\}}$.
 
 \subsection{Rounded 6-Decimal Witness Parameters and Soundness Slacks}
 
 The hand-verifiable $\F_5^{\{3,4\}}$ witness for FGK SODA 2006 (Theorem~4.2) is:
 \[\begin{aligned}
-w_0 = w_1 = w_2 = 0,\quad w_3 = 0.512401,\quad w_4 = 0.777292,\quad w_5 = 0.922729,\\
-w_6 = 0.984093,\quad w_i = 1\;\;(i \ge 7),\quad \eps = 0.000433,
+w_0 = w_1 = 0,\quad w_2 = \tfrac{\eps}{2} = 0.000213,\quad w_3 = 0.512503,\quad w_4 = 0.777327,\\
+w_5 = 0.922742,\quad w_6 = 0.984098,\quad w_i = 1\;\;(i \ge 7),\quad \eps = 0.000426,
 \end{aligned}\]
-with first differences $\Delta w_3 = 0.512401$, $\Delta w_4 = 0.264891$, $\Delta w_5 = 0.145437$, $\Delta w_6 = 0.061364$, and $\Delta w_7 = 0.015907$. Table~\ref{tab:soundness-slacks} lists the exact numerical slack of every soundness inequality in Theorem~\ref{thm:e34-sound}.
+with first differences $\Delta w_2 = 0.000213$, $\Delta w_3 = 0.512290$, $\Delta w_4 = 0.264824$, $\Delta w_5 = 0.145415$, $\Delta w_6 = 0.061356$, and $\Delta w_7 = 0.015902$. Table~\ref{tab:soundness-slacks} lists all $14$ audit categories covering all $117$ individual scalar inequalities of Theorem~\ref{thm:e34-sound}.
 
 \begin{table}[h]
 \centering
-\caption{Complete independent soundness audit of the $6$-decimal witness $x^{\mathrm{round6}}_{\{3,4\}} = (0.512401, 0.777292, 0.922729, 0.984093, 0.000433)$. Every inequality holds with strictly positive slack.}
+\caption{Complete independent soundness audit of the $6$-decimal witness $x^{\mathrm{round6}}_{\{3,4\}} = (0.512503, 0.777327, 0.922742, 0.984098, 0.000426)$ with $w_2 = \eps/2 = 0.000213$. All $117$ scalar inequalities across $14$ categories pass.}
 \label{tab:soundness-slacks}
-\small
-\begin{tabular}{@{}llrr@{}}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
-\textbf{Category} & \textbf{Inequality (Theorem~\ref{thm:e34-sound})} & \textbf{Exact Slack} & \textbf{Status} \\
+\textbf{Category (Level)} & \textbf{Inequality (Theorem~\ref{thm:e34-sound})} & \textbf{\# Scalars} & \textbf{Exact Slack} & \textbf{Status} \\
 \midrule
-Non-negativity & $\eps \ge 0$ & $+0.000433$ & PASS \\
-Normalization  & $1 - (w_3 + \tfrac{3}{2}\eps) \ge 0$ & $+0.486950$ & PASS \\
-Normalization  & $1 - (w_4 + 2\eps) \ge 0$ & $+0.221842$ & PASS \\
-Deletion mono. & $\Delta_3 = w_3 \ge 0$ & $+0.512401$ & PASS \\
-Deletion mono. & $\Delta_4 = w_4 - w_3 - 3\eps \ge 0$ & $+0.263592$ & PASS \\
-Deletion mono. & $\Delta_5 = w_5 - w_4 - 4\eps \ge 0$ & $+0.143705$ & PASS \\
-Deletion mono. & $\Delta_6 = w_6 - w_5 \ge 0$ & $+0.061364$ & PASS \\
-Deletion mono. & $\Delta_7 = 1 - w_6 \ge 0$ & $+0.015907$ & PASS \\
-Folding (4.2)  & $\min_{3 \le a \le b \le 7} [w_a + w_b - w_{\min(a+b-2,7)} - 4\eps\,\mathbf{1}_{d^*\in\{3,4\}}]$ at $(3,3)$ & $+0.245778$ & PASS \\
-Folding (4.3)  & $\min_{a,b,c} [w_3 + w_a + w_b + w_c - w_{d_1} - w_{d_2} - \text{edge}]$ at $(3,3,4)$ & $+0.469037$ & PASS \\
-Folding (4.4)  & $\min(5w_4 - 2w_5 - w_6,\; 5w_4 - 3) - 12\eps \ge 0$ & $+0.881264$ & PASS \\
-Folding (4.5)  & $\min(4w_4 + w_3 - 3w_5,\; 4w_4 + w_3 - 3) - 12\eps \ge 0$ & $+0.616373$ & PASS \\
+Box / non-neg.\ (A) & $\eps \ge 0,\; w_i \in [0,1]$ ($i=3..6$) & $9$ & $+0.000426$ & PASS \\
+Normalization (A) & $1 - (w_3 + \tfrac{3}{2}\eps) \ge 0$ & $1$ & $+0.486858$ & PASS \\
+Normalization (A) & $1 - (w_4 + 2\eps) \ge 0$ & $1$ & $+0.221821$ & PASS \\
+Deletion mono.\ (A) & $\Delta_2 = w_2 - w_1 = \eps/2 \ge 0$ & $1$ & $+0.000213$ & PASS \\
+Deletion mono.\ (A) & $\Delta_3 = w_3 - w_2 \ge 0$ & $1$ & $+0.512290$ & PASS \\
+Deletion mono.\ (A) & $\Delta_4 = w_4 - w_3 - 3\eps \ge 0$ & $1$ & $+0.263546$ & PASS \\
+Deletion mono.\ (A) & $\Delta_5 = w_5 - w_4 - 4\eps \ge 0$ & $1$ & $+0.143711$ & PASS \\
+Deletion mono.\ (A) & $\Delta_6 = w_6 - w_5 \ge 0$ & $1$ & $+0.061356$ & PASS \\
+Deletion mono.\ (A) & $\Delta_7 = 1 - w_6 \ge 0$ & $1$ & $+0.015902$ & PASS \\
+Fold (4.2), $a{=}2$ (A) & $\min_{2 \le b \le 7}[2w_2 - \eps\,\mathbf{1}_{b\in\{3,4\}}]$ at $(2,3)$ & $6$ & $+0.000000$ & PASS \\
+Fold (4.2), $a{\ge}3$ (A) & $\min_{3 \le a \le b \le 7}[w_2 + w_a + w_b - w_{d^*} - 4\eps\,\mathbf{1}_{d^*\in\{3,4\}}]$ at $(3,3)$ & $15$ & $+0.246188$ & PASS \\
+Fold (4.3) (B) & $\min_{a,b,c}[w_3 + w_a + w_b + w_c - w_{d_1} - w_{d_2} - \text{edge}]$ at $(3,3,4)$ & $75$ & $+0.469352$ & PASS \\
+Fold (4.4) (B) & $\min(5w_4 - 2w_5 - w_6,\; 5w_4 - 3) - 12\eps \ge 0$ & $2$ & $+0.881523$ & PASS \\
+Fold (4.5) (B) & $\min(4w_4 + w_3 - 3w_5,\; 4w_4 + w_3 - 3) - 12\eps \ge 0$ & $2$ & $+0.616699$ & PASS \\
+\midrule
+\multicolumn{2}{r}{\textbf{Total Scalar Soundness Inequalities Audited:}} & $\mathbf{117}$ & & \textbf{ALL PASS} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Active Recurrences and KKT Dual Multipliers}
 
-Table~\ref{tab:f5-active} lists all six simultaneously tight recurrences of $\F_5^{\{3,4\}}$ on FGK SODA 2006 (Theorem~4.2) with their exact algebraic expressions, drops $(\Delta k_{\mathrm{out}}, \Delta k_{\mathrm{in}})$ at the $6$-decimal witness $x^{\mathrm{round6}}_{\{3,4\}}$, individual branching numbers $\tau$, and the exact KKT simplex multipliers $\lambda_j$ at $x^*_{\{3,4\}}$ (stationarity residual $\|\sum_j \lambda_j \nabla g_{r_j}\|_\infty = 8.33 \times 10^{-17}$). Table~\ref{tab:kkt-barriers} provides the exact KKT dual certificates proving the degree-only barriers $\tau_{\mathrm{LB}}(\Mdeg(\infty))$ and first-order extension slopes $S_\eps$ on both SODA 2006 Theorem~4.2 and JACM 2009 Theorem~5.
+Table~\ref{tab:f5-active} lists all six simultaneously tight recurrences of repaired $\F_5^{\{3,4\}}$ ($w_2 = \eps/2$) on FGK SODA 2006 (Theorem~4.2) with their exact algebraic expressions, drops $(\Delta k_{\mathrm{out}}, \Delta k_{\mathrm{in}})$ at the $6$-decimal witness $x^{\mathrm{round6}}_{\{3,4\}}$, individual branching numbers $\tau$, and the exact KKT simplex multipliers $\lambda_j$ at $x^*_{\{3,4\}}$ (stationarity residual $\|\sum_j \lambda_j \nabla g_{r_j}\|_\infty = 5.77 \times 10^{-17}$, $L(\tau_{\mathrm{LB}}) > 1$). Table~\ref{tab:kkt-barriers} provides the exact KKT dual certificates proving the degree-only barriers $\tau_{\mathrm{LB}}(\Mdeg(\infty))$ and first-order extension slopes $S_\eps$ on both SODA 2006 Theorem~4.2 and JACM 2009 Theorem~5.
 
 \begin{table}[h]
 \centering
-\caption{All six active recurrences of $\F_5^{\{3,4\}}$ on FGK SODA 2006 (Theorem~4.2), evaluated at the $6$-decimal witness $x^{\mathrm{round6}}_{\{3,4\}}$ (max $\tau = 1.2201915720$), together with the exact KKT dual multipliers $\lambda_j$ at $x^*_{\{3,4\}}$ ($\sum \lambda_j = 1$, $\eta_\infty = 8.33 \times 10^{-17}$).}
+\caption{All six active recurrences of $\F_5^{\{3,4\}}$ ($w_2 = \eps/2$) on FGK SODA 2006 (Theorem~4.2), evaluated at the $6$-decimal witness $x^{\mathrm{round6}}_{\{3,4\}}$ (max $\tau = 1.2201946651$), together with the exact KKT dual multipliers $\lambda_j$ at $x^*_{\{3,4\}}$ ($\sum \lambda_j = 1$, $\eta_\infty = 5.77 \times 10^{-17}$).}
 \label{tab:f5-active}
 \scriptsize
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lllrrrr@{}}
 \toprule
 \textbf{Case} & \textbf{$\Delta k_{\mathrm{out}}(x)$} & \textbf{$\Delta k_{\mathrm{in}}(x)$} & \textbf{$\Delta k_{\mathrm{out}}$} & \textbf{$\Delta k_{\mathrm{in}}$} & \textbf{Witness $\tau$} & \textbf{KKT $\lambda_j$} \\
 \midrule
-$d=7,\; m=(0,0,0,0,7)$ & $8 - 7w_6$ & $16 - 8w_6$ & $1.111349$ & $8.127256$ & $1.22019106$ & $0.295281$ \\
-$d=6,\; m=(0,0,0,6)$   & $7w_6 - 6w_5$ & $13w_6 - 6w_5$ & $1.352277$ & $7.256835$ & $1.22019103$ & $0.252572$ \\
-$d=5,\; m=(0,0,5), e_{55}=7$ & $6w_5 - 5w_4$ & $12w_5 - 6w_4 - 24\eps$ & $1.649914$ & $6.398604$ & $\mathbf{1.22019157}$ & $0.197339$ \\
-$d=4,\; m=(0,4), n_{32}=4$ & $5w_4 - 4w_3 + 8\eps$ & $5w_4 + 4w_3 + 8\eps$ & $1.840320$ & $5.939528$ & $1.22019099$ & $0.126575$ \\
-$d=4,\; m=(1,3), n_{32}=3$ & $4w_4 - 2w_3 + 4\eps$ & $5w_4 + 3w_3 + 2\eps$ & $2.086098$ & $5.424529$ & $1.22019101$ & $0.094257$ \\
-$d=3,\; p=(4,1,0)$     & $5w_3$ & $9w_3$ & $2.562005$ & $4.611609$ & $1.22019095$ & $0.033976$ \\
+$d=7,\; m=(0,0,0,0,7)$ & $8 - 7w_6$ & $16 - 8w_6$ & $1.111314$ & $8.127216$ & $1.22019455$ & $0.295093$ \\
+$d=6,\; m=(0,0,0,6)$   & $7w_6 - 6w_5$ & $13w_6 - 6w_5$ & $1.352234$ & $7.256822$ & $1.22019421$ & $0.252412$ \\
+$d=5,\; m=(0,0,5), e_{55}=7$ & $6w_5 - 5w_4$ & $12w_5 - 6w_4 - 24\eps$ & $1.649817$ & $6.398718$ & $\mathbf{1.22019467}$ & $0.197216$ \\
+$d=4,\; m=(0,4), n_{32}=4$ & $5w_4 - 4w_3 + 8\eps$ & $5w_4 + 4w_3 + 8\eps$ & $1.840031$ & $5.940055$ & $1.22019403$ & $0.147404$ \\
+$d=4,\; m=(1,3), n_{32}=3$ & $4w_4 - 2w_3 + 3.5\eps$ & $5w_4 + 3w_3 + 2\eps$ & $2.085793$ & $5.424996$ & $1.22019423$ & $0.070109$ \\
+$d=3,\; p=(4,1,0)$     & $5w_3 - 1.5\eps$ & $9w_3 - 2\eps$ & $2.561876$ & $4.611675$ & $1.22019462$ & $0.037766$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[h]
 \centering
-\caption{Machine-precision KKT dual certificates for $\Mdeg(\infty)$ on FGK SODA 2006 Theorem~4.2 ($\tau_{\mathrm{LB}} = 1.2202038557$, $\eta_\infty = 3.09\times 10^{-17}$) and FGK JACM 2009 Theorem~5 ($\tau_{\mathrm{LB}} = 1.2192873136$, $\eta_\infty = 6.61\times 10^{-17}$), showing each active recurrence's $(\Delta k_{\mathrm{out}}, \Delta k_{\mathrm{in}})$, multiplier $\lambda_j$, and $\eps$-sensitivity $\partial_\eps g_{r_j}|_{\eps=0^+}$.}
+\caption{Machine-precision KKT dual certificates for $\Mdeg(\infty)$ on FGK SODA 2006 Theorem~4.2 ($\tau_{\mathrm{LB}} = 1.2202038557$, $L(\tau_{\mathrm{LB}}) > 1$, $\eta_\infty = 3.09\times 10^{-17}$) and FGK JACM 2009 Theorem~5 ($\tau_{\mathrm{LB}} = 1.2192873136$, $L(\tau_{\mathrm{LB}}) > 1$, $\eta_\infty = 6.61\times 10^{-17}$), showing each active recurrence's $(\Delta k_{\mathrm{out}}, \Delta k_{\mathrm{in}})$, multiplier $\lambda_j$, and $\eps$-sensitivity $\partial_\eps g_{r_j}|_{\eps=0^+}$ (with $w_2 = \eps/2$ on SODA 2006).}
 \label{tab:kkt-barriers}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -497,8 +535,8 @@ $d=3,\; p=(4,1,0)$     & $5w_3$ & $9w_3$ & $2.562005$ & $4.611609$ & $1.22019095
  & $d=6,\; m=(0,0,0,6), p_1=6$   & $1.352106$ & $7.256774$ & $0.251928$ & $(0, 0)$ & $0.000000$ \\
  & $d=5,\; m=(0,0,5), p_1=6$     & $1.646955$ & $6.405685$ & $0.196900$ & $(0, -24)$ & $+0.262839$ \\
  & $d=4,\; m=(0,4), p_2=4$       & $1.840223$ & $5.939213$ & $0.207906$ & $(+8, +8)$ & $-0.331016$ \\
- & $d=3,\; m=(3), p=(4,1,0)$     & $2.561869$ & $4.611364$ & $0.048740$ & $(0, 0)$ & $0.000000$ \\
- & \multicolumn{4}{r}{\textbf{Total Dual Directional Slope $S_\eps$ (SODA 2006):}} & \multicolumn{2}{r}{$\mathbf{-0.068176 < 0}$} \\
+ & $d=3,\; m=(3), p=(4,1,0)$     & $2.561869$ & $4.611364$ & $0.048740$ & $(-1.5, -2)$ & $+0.016487$ \\
+ & \multicolumn{4}{r}{\textbf{Total Dual Directional Slope $S_\eps$ (SODA 2006, $w_2=\eps/2$):}} & \multicolumn{2}{r}{$\mathbf{-0.051689 < 0}$} \\
 \midrule
 \multirow{6}{*}{\shortstack[l]{JACM '09\\Thm.~5\\($\F_1^*$)}}
  & $d=7,\; M=0, m=(0,0,0,0,7), \mathrm{in}=14$ & $1.103403$ & $8.206806$ & $0.268499$ & $(0, 0)$ & $0.000000$ \\

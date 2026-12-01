@@ -475,7 +475,7 @@ class FGKJacm2009DegreeAnalyzer:
             for lbl, _, dk1, g1, dk2, g2 in self._refined_eqs(a):
                 e1, e2 = math.exp(-ln_b * dk1), math.exp(-ln_b * dk2)
                 if e1 + e2 >= 1.0 - slack_tol:
-                    active.append((lbl, e1 + e2, dk1, dk2, -ln_b * (e1 * g1 + e2 * g2)))
+                    active.append((lbl, e1 + e2, dk1, dk2, -ln_b * (e1 * g1 + e2 * g2), g1.copy(), g2.copy()))
 
         for d, is_M, m, e_in, out, a1, c1, a2, c2 in self.low_cases:
             c_h, gc_h, dp, dp_g = dp_by_d[d]
@@ -512,6 +512,8 @@ class FGKJacm2009DegreeAnalyzer:
                                     dk1,
                                     dk2,
                                     -ln_b * (e1 * g1 + e2 * g2),
+                                    g1.copy(),
+                                    g2.copy(),
                                 )
                             )
             else:
@@ -532,7 +534,8 @@ class FGKJacm2009DegreeAnalyzer:
                 dk1, dk2 = dk1_m, dk2_m + best_n2
                 e1, e2 = math.exp(-ln_b * dk1), math.exp(-ln_b * dk2)
                 if e1 + e2 >= 1.0 - slack_tol:
-                    active.append((f"d={d} M=0 m={m} in={e_in} out={out}", e1 + e2, dk1, dk2, -ln_b * (e1 * a1 + e2 * (a2 + best_g2))))
+                    g2_tot = a2 + best_g2
+                    active.append((f"d={d} M=0 m={m} in={e_in} out={out}", e1 + e2, dk1, dk2, -ln_b * (e1 * a1 + e2 * g2_tot), a1.copy(), g2_tot.copy()))
 
         hA1, hc1, hA2, hc2, hlbls = self.high
         dk1_h = hA1 @ x + hc1
@@ -542,7 +545,7 @@ class FGKJacm2009DegreeAnalyzer:
             e2 = math.exp(-ln_b * float(dk2_h[idx]))
             if e1 + e2 >= 1.0 - slack_tol:
                 active.append(
-                    (hlbls[idx], e1 + e2, float(dk1_h[idx]), float(dk2_h[idx]), -ln_b * (e1 * hA1[idx] + e2 * hA2[idx]))
+                    (hlbls[idx], e1 + e2, float(dk1_h[idx]), float(dk2_h[idx]), -ln_b * (e1 * hA1[idx] + e2 * hA2[idx]), hA1[idx].copy(), hA2[idx].copy())
                 )
 
         active.sort(key=lambda item: item[1], reverse=True)

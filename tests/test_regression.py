@@ -26,7 +26,11 @@ from src.fgk_soda2006 import (
     FGKSoda2006Edge34Analyzer,
 )
 from src.optimizers import quasiconvex_ellipsoid
-from src.soundness import audit_soda06_edge34_measure, monte_carlo_graph_stress_test
+from src.soundness import (
+    audit_soda06_edge34_measure,
+    monte_carlo_graph_stress_test,
+    verify_counterexample_g1,
+)
 
 
 class TestMeasureAndConquerRegression(unittest.TestCase):
@@ -89,13 +93,34 @@ class TestMeasureAndConquerRegression(unittest.TestCase):
         self.assertFalse(e34.check_soundness(np.array([0.51, 0.77, 0.92, 0.98, 0.10]))[0])
 
     def test_edge34_matches_degree_only_at_eps_zero(self) -> None:
+        """Verify that DP-compressed 6,419-rec F5 matches full 13,326-rec F1 at eps=0 across 8 feasible points."""
         deg_an = FGKSoda2006DegreeAnalyzer(D=7, refined=True, require_concave=False)
         e34_an = FGKSoda2006Edge34Analyzer()
-        w_opt = np.array([0.51237377, 0.77794354, 0.92277887, 0.98411133])
-        rep_deg = deg_an.evaluate_full(w_opt)
-        rep_e34 = e34_an.evaluate_full(np.append(w_opt, 0.0))
-        self.assertTrue(rep_deg.sound and rep_e34.sound)
-        self.assertAlmostEqual(rep_deg.max_base, rep_e34.max_base, places=6)
+        test_pts = [
+            np.array([0.51237377, 0.77794354, 0.92277887, 0.98411133]),
+            np.array(SODA06_THM42_WEIGHTS),
+            np.array([0.520, 0.785, 0.925, 0.985]),
+            np.array([0.550, 0.820, 0.940, 0.990]),
+            np.array([0.510, 0.775, 0.920, 0.983]),
+            np.array([0.530, 0.800, 0.935, 0.988]),
+            np.array([0.505, 0.770, 0.918, 0.980]),
+            np.array([0.600, 0.850, 0.955, 0.994]),
+        ]
+        for w_pt in test_pts:
+            rep_deg = deg_an.evaluate_full(w_pt)
+            rep_e34 = e34_an.evaluate_full(np.append(w_pt, 0.0))
+            self.assertTrue(rep_deg.sound and rep_e34.sound)
+            self.assertAlmostEqual(rep_deg.max_base, rep_e34.max_base, places=9)
+
+    def test_counterexample_g1_repaired_by_w2_half_eps(self) -> None:
+        """Verify that w_2=0 fails on the 24-vertex deg-2 chain graph G_1 while w_2=eps/2 eliminates it."""
+        w3, w4, w5, w6, eps = 0.512503, 0.777327, 0.922742, 0.984098, 0.000426
+        bad = verify_counterexample_g1(0.0, w3, w4, w5, w6, eps)
+        self.assertLess(bad["drop_fold_v"], -0.5 * eps)
+        self.assertLess(bad["drop_fold_u1"], -0.5 * eps)
+        good = verify_counterexample_g1(0.5 * eps, w3, w4, w5, w6, eps)
+        self.assertGreaterEqual(good["drop_fold_v"], -1e-12)
+        self.assertGreaterEqual(good["drop_fold_u1"], -1e-12)
 
     def test_edge34_strictly_improves_over_degree_only_global_opt(self) -> None:
         deg_an = FGKSoda2006DegreeAnalyzer(D=7, refined=True, require_concave=True)
@@ -107,26 +132,37 @@ class TestMeasureAndConquerRegression(unittest.TestCase):
             bisect_steps=34,
         )
         e34_an = FGKSoda2006Edge34Analyzer()
-        x_e34 = np.array([0.51240060, 0.77729164, 0.92272936, 0.98409312, 0.00043290])
+        res_e34 = quasiconvex_ellipsoid(
+            e34_an.eval_epigraph_and_grad,
+            np.array([0.5125, 0.7774, 0.9227, 0.9841, 0.0004]),
+            lo_base=1.218,
+            hi_base=1.222,
+            bisect_steps=38,
+            init_radius=0.08,
+        )
+        x_e34 = res_e34.best_x
         rep_e34 = e34_an.evaluate_full(x_e34)
         self.assertTrue(rep_e34.sound)
-        self.assertLess(rep_e34.max_base, res_deg.best_base - 1e-5)
+        self.assertLess(rep_e34.max_base, res_deg.best_base - 8e-6)
 
-        # Independent soundness audit & Monte Carlo graph test
+        # Independent soundness audit (117 scalar inequalities) & sparse+dense Monte Carlo test
         audit = audit_soda06_edge34_measure(*x_e34)
         self.assertTrue(audit.passed)
-        mc_ok, _ = monte_carlo_graph_stress_test(*x_e34, n_graphs=150, seed=99)
+        self.assertEqual(audit.total_scalar_inequalities, 117)
+        mc_ok, _ = monte_carlo_graph_stress_test(*x_e34, n_graphs=200, seed=99)
         self.assertTrue(mc_ok)
 
-        # KKT dual certificates for both F1 and F5
+        # Direct supporting-hyperplane KKT dual certificates (L(tau_LB) > 1.0, zero d_min flaw!)
         act_deg = deg_an.get_active_gradients(res_deg.best_x, res_deg.best_base, slack_tol=5e-4)
         cert_deg = compute_kkt_certificate("SODA06_F1", res_deg.best_x, res_deg.best_base, act_deg)
         self.assertTrue(cert_deg.valid)
+        self.assertGreater(cert_deg.direct_L_at_tau_lb, 1.0)
         self.assertGreater(cert_deg.certified_lower_bound_base, rep_e34.max_base)
 
         act_e34 = e34_an.get_active_gradients(x_e34, rep_e34.max_base, slack_tol=5e-4)
         cert_e34 = compute_kkt_certificate("SODA06_F5_E34", x_e34, rep_e34.max_base, act_e34)
         self.assertTrue(cert_e34.valid)
+        self.assertGreater(cert_e34.direct_L_at_tau_lb, 1.0)
 
 
 if __name__ == "__main__":

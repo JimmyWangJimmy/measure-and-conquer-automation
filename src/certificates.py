@@ -2,19 +2,21 @@
 
 For a quasiconvex minimax recurrence system:
     min_x  tau  s.t.  g_r(x, tau) := tau^{-dk1_r(x)} + tau^{-dk2_r(x)} <= 1  (for all r),
-a dual certificate at (x*, tau*) consists of:
-  - A subset of active recurrences {r_1, ..., r_m} with g_{r_j}(x*, tau*) >= 1 - eps_act,
-  - Strictly positive dual multipliers lambda_1, ..., lambda_m > 0 with sum_j lambda_j = 1,
-  - Stationarity: || sum_j lambda_j * grad_x g_{r_j}(x*, tau*) ||_inf <= eps_stat.
+a rigorous global lower bound tau_LB < tau* is certified DIRECTLY at tau_LB without any
+uniform lower-bound assumption on dk(x):
 
-By convexity of x -> g_r(x, tau*) for fixed tau*:
-    for ANY x in R^K,
-    max_r g_r(x, tau*) >= sum_j lambda_j g_{r_j}(x, tau*)
-                       >= sum_j lambda_j [ g_{r_j}(x*, tau*) + grad g_{r_j}(x*, tau*)^T (x - x*) ].
-If g_{r_j}(x*, tau*) >= 1 - delta and ||sum_j lambda_j grad g_{r_j}(x*, tau*)||_1 <= eps_stat,
-then for every x in [0, 1]^K:
-    max_r g_r(x, tau*) >= 1 - delta - eps_stat * ||x - x*||_inf >= 1 - delta - eps_stat,
-yielding an explicit, independently verifiable certified global lower bound tau_LB!
+Let {r_1, ..., r_m} be active recurrences with exact affine drop gradients (g1_j, g2_j).
+For any fixed candidate base tau_LB > 1 and any probability-simplex multipliers lam_j > 0
+(sum_j lam_j = 1), exact convexity of x -> g_{r_j}(x, tau_LB) implies that for ALL x in P:
+
+    max_r g_r(x, tau_LB)
+      >= sum_j lam_j g_{r_j}(x, tau_LB)
+      >= sum_j lam_j [ g_{r_j}(x*, tau_LB) + grad_x g_{r_j}(x*, tau_LB)^T (x - x*) ]
+      >= sum_j lam_j g_{r_j}(x*, tau_LB) - || sum_j lam_j grad_x g_{r_j}(x*, tau_LB) ||_1 * R
+      =: L(tau_LB),
+
+where R = sup_{x in P} ||x - x*||_inf <= 1. Whenever L(tau_LB) > 1, NO feasible x in P
+can satisfy max_r g_r(x, tau_LB) <= 1, rigorously certifying tau(x) > tau_LB for ALL x in P.
 """
 from __future__ import annotations
 
@@ -32,6 +34,8 @@ class DualCertificate:
     primal_exponent: float
     certified_lower_bound_base: float
     certified_lower_bound_exponent: float
+    direct_L_at_tau_lb: float
+    direct_stat_l1_at_tau_lb: float
     active_labels: List[str]
     active_dk_out: List[float]
     active_dk_in: List[float]
@@ -44,47 +48,22 @@ class DualCertificate:
 
 def _project_simplex(v: np.ndarray) -> np.ndarray:
     """Euclidean projection onto the probability simplex {lam >= 0, sum lam = 1}."""
-    n = len(v)
     u = np.sort(v)[::-1]
     cssv = np.cumsum(u) - 1.0
-    ind = np.arange(1, n + 1)
+    ind = np.arange(1, len(v) + 1)
     cond = u - cssv / ind > 0
     rho = ind[cond][-1]
     theta = cssv[cond][-1] / float(rho)
     return np.maximum(v - theta, 0.0)
 
 
-def compute_kkt_certificate(
-    family_name: str,
-    x_star: np.ndarray,
-    tau_star: float,
-    active_items: List[Tuple[str, float, float, float, np.ndarray]],
-    bound_radius: float = 1.0,
-) -> DualCertificate:
-    """Find probability-simplex dual multipliers lambda >= 0 minimizing ||G^T lambda||_2^2.
-
-    Uses exact active-set linear solve when m = K + 1 (Caratheodory minimal basis),
-    with projected gradient / Frank-Wolfe fallback for arbitrary m >= K + 1.
-    """
-    K = len(x_star)
-    # Deduplicate near-identical gradients (keeping highest LHS)
-    dedup = []
-    for item in active_items:
-        lbl, lhs, dk1, dk2, g = item
-        if all(np.linalg.norm(g - prev[4]) > 1e-6 for prev in dedup):
-            dedup.append(item)
-    if len(dedup) < K + 1:
-        # Take all items if dedup reduced too much
-        dedup = list(active_items[: max(K + 1, len(active_items))])
-
-    # Try exact linear system on top (K+1) linearly independent active rows first:
-    m = len(dedup)
-    G = np.array([item[4] for item in dedup], dtype=float)  # shape (m, K)
-
-    best_lam: np.ndarray = np.ones(m, dtype=float) / m
+def _solve_simplex_multipliers(G: np.ndarray, K: int) -> np.ndarray:
+    """Find probability-simplex multipliers lam >= 0 minimizing ||G^T lam||_2."""
+    m = G.shape[0]
+    best_lam = np.ones(m, dtype=float) / m
     best_norm = float(np.linalg.norm(G.T @ best_lam))
 
-    # If m >= K + 1, try exact solve on top K+1 rows
+    # Exact Caratheodory solve on top (K+1) rows first
     if m >= K + 1:
         sub_G = G[: K + 1]
         M_sys = np.vstack([sub_G.T, np.ones((1, K + 1))])
@@ -104,7 +83,7 @@ def compute_kkt_certificate(
         except np.linalg.LinAlgError:
             pass
 
-    # Refine via accelerated projected gradient on simplex to minimize 0.5 ||G^T lam||_2^2
+    # Refine via Nesterov accelerated projected gradient on simplex
     H = G @ G.T
     L_lip = float(np.linalg.eigvalsh(H)[-1]) + 1e-12
     lam = best_lam.copy()
@@ -121,10 +100,34 @@ def compute_kkt_certificate(
         if nrm < best_norm:
             best_norm = nrm
             best_lam = lam.copy()
-        if best_norm < 1e-13:
+        if best_norm < 1e-14:
             break
+    return best_lam
 
-    # Keep only support with multiplier > 1e-7
+
+def compute_kkt_certificate(
+    family_name: str,
+    x_star: np.ndarray,
+    tau_star: float,
+    active_items: List[Tuple],
+    bound_radius: float = 1.0,
+) -> DualCertificate:
+    """Compute KKT simplex multipliers at tau* and certify a rigorous global lower bound
+    tau_LB < tau* directly via exact supporting-hyperplane convexity L(tau_LB) > 1.
+    """
+    K = len(x_star)
+    dedup = []
+    for item in active_items:
+        g = item[4]
+        if all(np.linalg.norm(g - prev[4]) > 1e-6 for prev in dedup):
+            dedup.append(item)
+    if len(dedup) < K + 1:
+        dedup = list(active_items[: max(K + 1, len(active_items))])
+
+    m = len(dedup)
+    G = np.array([item[4] for item in dedup], dtype=float)
+    best_lam = _solve_simplex_multipliers(G, K)
+
     supp = [i for i in range(m) if best_lam[i] > 1e-7]
     if not supp:
         supp = list(range(m))
@@ -137,41 +140,59 @@ def compute_kkt_certificate(
     stat_linf = float(np.max(np.abs(res_vec)))
     stat_l1 = float(np.sum(np.abs(res_vec)))
 
-    # Compute rigorous certified lower bound tau_LB:
-    # At any candidate tau_lb < tau_star, by convexity:
-    #   min_{x in [0,1]^K} max_r g_r(x, tau_lb) >= sum_j lam_j g_{r_j}(x*, tau_lb) - ||sum_j lam_j grad g_{r_j}(x*, tau_lb)||_1 * bound_radius
-    # Wait: even simpler, evaluate at tau_star directly and bisect for largest tau_lb where certified LHS > 1.0!
-    def certified_min_lhs(tau_cand: float) -> float:
+    # Direct supporting-hyperplane verification at tau_LB < tau_star (zero d_min approximation!)
+    has_g12 = all(len(it) >= 7 for it in items_s)
+    dk1_arr = np.array([float(it[2]) for it in items_s], dtype=float)
+    dk2_arr = np.array([float(it[3]) for it in items_s], dtype=float)
+
+    def eval_direct_L(tau_cand: float) -> Tuple[float, float]:
         ln_t = math.log(tau_cand)
-        # Recompute exact g_r(x*, tau_cand) and exact grad at tau_cand:
-        # Note: grad_x g_r(x*, tau_cand) is scaled cleanly relative to tau_star only if we know a1, a2;
-        # Using our exact monotonicity of g_r(x, tau) in tau:
-        # For any tau_cand <= tau_star:
-        #   g_r(x, tau_cand) = tau_cand^{-dk1} + tau_cand^{-dk2}
-        #                    = (tau_star/tau_cand)^{dk1} tau_star^{-dk1} + (tau_star/tau_cand)^{dk2} tau_star^{-dk2}
-        #                    >= (tau_star/tau_cand)^{min(dk1, dk2)} * g_r(x, tau_star)!
-        # Let d_min = min_j min(dk1_j, dk2_j) > 0:
-        d_min = min(min(it[2], it[3]) for it in items_s)
-        lhs_at_star = sum(lam_s[idx] * items_s[idx][1] for idx in range(len(items_s))) - stat_l1 * bound_radius
-        return ((tau_star / tau_cand) ** d_min) * lhs_at_star
+        e1 = np.exp(-ln_t * dk1_arr)
+        e2 = np.exp(-ln_t * dk2_arr)
+        lhs_vec = e1 + e2
+        if has_g12:
+            g1_mat = np.array([it[5] for it in items_s], dtype=float)
+            g2_mat = np.array([it[6] for it in items_s], dtype=float)
+            G_cand = -ln_t * (e1[:, None] * g1_mat + e2[:, None] * g2_mat)
+            lam_c = _solve_simplex_multipliers(G_cand, K)
+            s_l1 = float(np.sum(np.abs(G_cand.T @ lam_c)))
+            L_val = float(lam_c @ lhs_vec) - s_l1 * bound_radius
+            return L_val, s_l1
+        # Fallback if g1, g2 were not provided (only valid at tau_star)
+        L_val = float(lam_s @ lhs_vec) - stat_l1 * bound_radius
+        return L_val, stat_l1
 
-    # Largest tau_lb <= tau_star such that certified_min_lhs(tau_lb) >= 1.0:
-    d_min = min(min(it[2], it[3]) for it in items_s)
-    lhs_at_star = sum(lam_s[idx] * items_s[idx][1] for idx in range(len(items_s))) - stat_l1 * bound_radius
-    if lhs_at_star >= 1.0:
-        tau_lb = tau_star
-    elif lhs_at_star > 0.0:
-        tau_lb = tau_star * (lhs_at_star ** (1.0 / d_min))
+    # Bisect for largest tau_LB <= tau_star such that L(tau_LB) >= 1.0 + 1e-12 > 1.0
+    lo = max(1.0001, tau_star - 1e-3)
+    hi = tau_star
+    L_hi, s_hi = eval_direct_L(hi)
+    if L_hi >= 1.0 + 1e-12:
+        tau_lb, L_lb, s_lb = hi, L_hi, s_hi
     else:
-        tau_lb = 1.0
+        for _ in range(46):
+            mid = 0.5 * (lo + hi)
+            L_mid, _ = eval_direct_L(mid)
+            if L_mid >= 1.0 + 1e-12:
+                lo = mid
+            else:
+                hi = mid
+        tau_lb = lo
+        L_lb, s_lb = eval_direct_L(tau_lb)
 
-    valid = (stat_linf < 1e-5) and (tau_star - tau_lb < 1e-4) and all(v > 0 for v in lam_s)
+    valid = (
+        (stat_linf < 1e-5)
+        and (L_lb > 1.0)
+        and (tau_star - tau_lb < 1e-4)
+        and all(v > 0 for v in lam_s)
+    )
     return DualCertificate(
         family_name=family_name,
         primal_base=float(tau_star),
         primal_exponent=math.log2(tau_star),
         certified_lower_bound_base=float(tau_lb),
         certified_lower_bound_exponent=math.log2(tau_lb),
+        direct_L_at_tau_lb=float(L_lb),
+        direct_stat_l1_at_tau_lb=float(s_lb),
         active_labels=[it[0] for it in items_s],
         active_dk_out=[float(it[2]) for it in items_s],
         active_dk_in=[float(it[3]) for it in items_s],

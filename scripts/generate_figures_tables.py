@@ -82,7 +82,7 @@ def make_fig1(opt: dict, certs: dict) -> None:
         "#1b9e77", "#0d7a59",  # F5 edge-weighted
     ]
     x = np.arange(len(labels))
-    bars = ax.bar(x, deltas, width=0.58, color=colors, edgecolor="#222222", linewidth=0.6, zorder=3)
+    bars = ax.bar(x, deltas, width=0.64, color=colors, edgecolor="#222222", linewidth=0.6, zorder=3)
 
     ax.axhline(
         bar_barrier, color="#c0392b", linestyle="--", linewidth=1.35, zorder=4,
@@ -90,7 +90,11 @@ def make_fig1(opt: dict, certs: dict) -> None:
     )
 
     for xi, b, d in zip(x, bases, deltas):
-        ax.text(xi, d + 0.06, f"{b:.6f}", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+        if xi >= 5:
+            # Place F5 labels cleanly inside the top of each green bar so the dashed barrier line never crosses text
+            ax.text(xi, d - 0.08, f"{b:.6f}", ha="center", va="top", fontsize=6.6, fontweight="bold", color="white", zorder=5)
+        else:
+            ax.text(xi, d + 0.06, f"{b:.6f}", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#111111", zorder=5)
 
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
@@ -99,10 +103,11 @@ def make_fig1(opt: dict, certs: dict) -> None:
     ax.set_title("FGK SODA 2006 (Thm. 4.2): Degree-Only Barrier vs. Edge-Weighted Separation", fontsize=9.8)
     ax.legend(loc="upper right", frameon=True, framealpha=0.95)
 
-    # Annotate strict gap cleanly above the green bars
+    # Annotate strict gap dynamically above the green bars
+    gap_e6 = (bases[-1] - barrier) * 1e6
     ax.annotate(
-        r"Strictly breaks $\mathcal{M}_{\mathrm{deg}}(\infty)$" + "\n" + r"barrier ($-1.27\times 10^{-5}$)",
-        xy=(6, deltas[-1] + 0.14), xytext=(4.15, 2.46),
+        r"Strictly breaks $\mathcal{M}_{\mathrm{deg}}(\infty)$" + "\n" + rf"barrier (${gap_e6:.2f}\times 10^{{-6}}$)",
+        xy=(6, deltas[-1] + 0.03), xytext=(4.12, 2.46),
         arrowprops=dict(arrowstyle="->", color="#0d7a59", lw=1.15, connectionstyle="arc3,rad=-0.15"),
         fontsize=7.7, color="#0d7a59", fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.25", fc="#eefaf4", ec="#0d7a59", lw=0.7),
@@ -250,14 +255,19 @@ def write_summary_tables(opt: dict, certs: dict, stab: dict, audit: dict) -> Non
     for ck, cv in certs.items():
         dg = cv.get("dual_directional_dg_deps_at_0", None)
         dg_str = f" | dg/deps={dg:+.6f}" if dg is not None else ""
-        lines.append(f"CERT {ck:20s} | tau_LB={cv['certified_lower_bound_base']:.10f} | stat_linf={cv['stationarity_linf']:.2e} | valid={cv['valid']}{dg_str}")
+        L_lb = cv.get("direct_L_at_tau_lb", 0.0)
+        lines.append(
+            f"CERT {ck:20s} | tau_LB={cv['certified_lower_bound_base']:.10f} | L(tau_LB)={L_lb:.12f} | stat_linf={cv['stationarity_linf']:.2e} | valid={cv['valid']}{dg_str}"
+        )
     lines.append("")
     for fam in ("f1_summary", "f5_summary"):
         lines.append(f"STABILITY {fam}:")
         for m, s in stab[fam].items():
             extra = f" | beat_F1={s['beat_f1_barrier_count']}/25" if "beat_f1_barrier_count" in s else ""
             lines.append(f"  {m:22s} | min={s['min_base']:.8f} | med={s['median_base']:.8f} | max={s['max_base']:.8f} | hit={s['success_within_1e5']}/25{extra}")
-    lines.append(f"\nAUDIT round6 passed={audit['round6_cert_audit']['passed']} min_slack={audit['round6_cert_audit']['min_slack']:.6f}")
+    lines.append(
+        f"\nAUDIT round6 passed={audit['round6_cert_audit']['passed']} scalars={audit['round6_cert_audit']['total_scalar_inequalities']} min_slack={audit['round6_cert_audit']['min_slack']:.6f}"
+    )
     lines.append(f"MONTE_CARLO passed={audit['monte_carlo_1000_graphs']['passed']} stats={audit['monte_carlo_1000_graphs']['stats']}")
     (RES_DIR / "tables_summary.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

@@ -316,13 +316,14 @@ def run_certificates(opt_results: Dict[str, Any]) -> Dict[str, Any]:
     b_s1 = float(opt_results["SODA06_Thm4.2_F1_D7_concave"]["base"])
     act_s1 = an_s1.get_active_gradients(x_s1, b_s1, slack_tol=2e-4)
     c_s1 = compute_kkt_certificate("SODA06_Thm4.2_F1", x_s1, b_s1, act_s1)
-    # Also compute dual-weighted directional derivative dg/deps at eps=0+ for SODA 2006 F1!
+    # Also compute dual-weighted directional derivative dg/deps at eps=0+ for SODA 2006 F1
+    # under the repaired w_2 = eps / 2 coupling (d=3 p=(4,1,0) takes (-1.5*eps, -2.0*eps))!
     soda_eps_coeffs = {
         "d=7 m=(0, 0, 0, 0, 7) p=(8, 0, 0, 0, 0, 0, 0)": (0.0, 0.0),
         "d=6 m=(0, 0, 0, 6) p=(6, 0, 0, 0, 0, 0)": (0.0, 0.0),
         "d=5 m=(0, 0, 5) p=(6, 0, 0, 0, 0)": (0.0, -24.0),
         "d=4 m=(0, 4) p=(0, 4, 0, 0)": (8.0, 8.0),
-        "d=3 m=(3,) p=(4, 1, 0)": (0.0, 0.0),
+        "d=3 m=(3,) p=(4, 1, 0)": (-1.5, -2.0),
     }
     ln_s1 = math.log(b_s1)
     soda_dg_deps = 0.0
@@ -389,9 +390,13 @@ def run_soundness_audits(opt_results: Dict[str, Any]) -> Dict[str, Any]:
     audit_r6 = audit_soda06_edge34_measure(*x_r6)
     mc_ok, mc_stats = monte_carlo_graph_stress_test(*x_r6, n_graphs=1000, seed=2026)
 
-    print(f"  Audit (exact opt) : passed={audit_opt.passed}, min_slack={audit_opt.min_slack:.6f} ({audit_opt.bottleneck_check})")
-    print(f"  Audit (6-dec cert): passed={audit_r6.passed}, min_slack={audit_r6.min_slack:.6f} ({audit_r6.bottleneck_check})")
-    print(f"  Monte Carlo (1000 graphs): passed={mc_ok}, max_mu/n={mc_stats['max_mu_over_n']:.6f}, min_edge_drop={mc_stats['min_edge_deletion_drop']:.6f}, fold2_tested={int(mc_stats['n_deg2_foldings_tested'])}")
+    print(f"  Audit (exact opt) : passed={audit_opt.passed}, scalars={audit_opt.total_scalar_inequalities}, min_slack={audit_opt.min_slack:.6f} ({audit_opt.bottleneck_check})")
+    print(f"  Audit (6-dec cert): passed={audit_r6.passed}, scalars={audit_r6.total_scalar_inequalities}, min_slack={audit_r6.min_slack:.6f} ({audit_r6.bottleneck_check})")
+    print(
+        f"  Monte Carlo (1000 graphs): passed={mc_ok}, max_mu/n={mc_stats['max_mu_over_n']:.6f}, "
+        f"min_fold2_all={mc_stats['min_deg2_folding_drop_all']:.6f}, "
+        f"fold2_all={int(mc_stats['n_deg2_foldings_tested'])}, fold2_a2={int(mc_stats['n_deg2_foldings_a2_tested'])}"
+    )
 
     return {
         "exact_opt_audit": asdict(audit_opt),

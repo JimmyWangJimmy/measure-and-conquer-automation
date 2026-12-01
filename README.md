@@ -16,14 +16,14 @@ Reproducible code, experimental datasets, KKT/Farkas optimality certificates, in
    - On FGK SODA 2006 Thm. 4.2, relaxing concavity ($\mathcal{F}_2$), extending the cutoff degree ($D=8$, 70,147 recurrences, $\mathcal{F}_3$), and allowing $w_1, w_2 \ge 0$ ($\mathcal{F}_4$) all collapse to the unique KKT-certified global optimum
      $$\tau^*_{\mathrm{deg}} = 1.2202038557 \quad (O^*(2^{0.28712219n})), \qquad \tau_{\mathrm{LB}} = 1.2202038557, \quad \|\sum_j \lambda_j \nabla g_j\|_\infty = 3.09\times 10^{-17}.$$
    - On FGK JACM 2009 Thm. 5, the exact KKT-certified degree-only barrier is $\tau^*_{\mathrm{JACM}} = 1.2192873136$ ($O^*(2^{0.28603812n})$, residual $6.61\times 10^{-17}$).
-3. **Strict Separation Beyond $\mathcal{M}_{\mathrm{deg}}(\infty)$ via 1-Parameter $\{3,4\}$-Edge-Weighted Measure ($\mathcal{F}_5^{\{3,4\}}$)**:
-   - Adding a single nonnegative weight $\varepsilon$ on edges with endpoint degrees $\{3,4\}$ yields on FGK SODA 2006 Thm. 4.2:
-     $$\tau^*_{\{3,4\}} = 1.2201911388 \quad (O^*(2^{0.28710716n})), \qquad \varepsilon^* = 0.00043290,$$
-     and a clean 6-decimal human-verifiable witness $(w_3,w_4,w_5,w_6,\varepsilon)=(0.512401, 0.777292, 0.922729, 0.984093, 0.000433)$ achieving $\tau = 1.2201915720$, passing all 20 adversarial soundness inequalities and a 1,000-graph Monte Carlo stress test, and strictly beating both FGK's published weights ($\Delta\tau = -7.47\times 10^{-5}$) and the entire degree-only space $\mathcal{M}_{\mathrm{deg}}(\infty)$ ($\Delta\tau = -1.27\times 10^{-5}$).
+3. **Strict Separation Beyond $\mathcal{M}_{\mathrm{deg}}(\infty)$ via 1-Parameter $\{3,4\}$-Edge-Weighted Measure ($\mathcal{F}_5^{\{3,4\}}$, $w_2 = \varepsilon/2$)**:
+   - Adding a single nonnegative weight $\varepsilon$ on edges with endpoint degrees $\{3,4\}$ paired with $w_2 = \varepsilon/2$ (eliminating the adjacent degree-2 folding violation on $a=2, b\in\{3,4\}$) yields on FGK SODA 2006 Thm. 4.2:
+     $$\tau^*_{\{3,4\}} = 1.2201943835 \quad (O^*(2^{0.28711100n})), \qquad \varepsilon^* = 0.00042563,\quad w_2^* = 0.00021282,$$
+     and a clean 6-decimal human-verifiable witness $(w_3,w_4,w_5,w_6,\varepsilon)=(0.512503, 0.777327, 0.922742, 0.984098, 0.000426)$ ($w_2 = 0.000213$) achieving $\tau = 1.2201946651$, passing all 117 scalar soundness inequalities (14 audit categories), the explicit 24-vertex degree-2 chain test $G_1$, and a 1,000-graph sparse+dense stress test (1,535 degree-2 foldings, including 566 adjacent degree-2 pairs), strictly beating both FGK's published weights ($\Delta\tau = -7.14\times 10^{-5}$) and the entire degree-only space $\mathcal{M}_{\mathrm{deg}}(\infty)$ ($\Delta\tau = -9.47\times 10^{-6}$).
 4. **Structural Regime Contrast (Exact Negative Result on FGK JACM 2009 Thm. 5)**:
-   - On FGK JACM 2009 Thm. 5, the first-order KKT directional derivative in $+\varepsilon$ is $+0.226632 > 0$ (vs. $-0.068176 < 0$ on SODA 2006), globally certifying $\varepsilon^* = 0$ on JACM 2009 due to the change from degree-$\le 4$ folding to degree-2-only folding.
+   - On FGK JACM 2009 Thm. 5, the first-order KKT directional derivative in $+\varepsilon$ is $+0.226632 > 0$ (vs. $-0.051689 < 0$ on SODA 2006 with $w_2=\varepsilon/2$), globally certifying $\varepsilon^* = 0$ on JACM 2009 due to the change from degree-$\le 4$ folding to degree-2-only folding.
 5. **Multi-Start Stability Across 4 Optimizers (25 Random Seeds)**:
-   - On the sharp 6-facet KKT cone of $\mathcal{F}_5^{\{3,4\}}$, Quasiconvex Epigraph Bisection + Symmetrized Ellipsoid hits the global optimum on **25/25 (100%)** seeds, whereas Pattern Search (4/25), Nelder–Mead (1/25), and Differential Evolution (1/25) stall at non-smooth KKT ridges.
+   - On the sharp 6-facet KKT cone of $\mathcal{F}_5^{\{3,4\}}$, Quasiconvex Epigraph Bisection + Symmetrized Ellipsoid hits the global optimum on **25/25 (100%)** seeds, whereas Pattern Search (3/25 beat barrier, 3/25 hit), Nelder–Mead (1/25 beat barrier, 0/25 hit), and Differential Evolution (1/25 beat barrier, 0/25 hit) stall at non-smooth KKT ridges.
 
 ## Repository Structure
 

@@ -2,216 +2,186 @@
   "exact_opt_audit": {
     "passed": true,
     "checks": {
-      "nonneg_eps": {
-        "slack": 0.0004329020537226366,
+      "box_and_nonneg": {
+        "slack": 0.00042562788289636825,
         "passed": true,
-        "detail": "eps >= 0"
-      },
-      "range_w3_lo": {
-        "slack": 0.5124005992455414,
-        "passed": true,
-        "detail": "w_3 >= 0"
-      },
-      "range_w3_hi": {
-        "slack": 0.4875994007544586,
-        "passed": true,
-        "detail": "w_3 <= 1"
-      },
-      "range_w4_lo": {
-        "slack": 0.7772916413712287,
-        "passed": true,
-        "detail": "w_4 >= 0"
-      },
-      "range_w4_hi": {
-        "slack": 0.22270835862877125,
-        "passed": true,
-        "detail": "w_4 <= 1"
-      },
-      "range_w5_lo": {
-        "slack": 0.9227293598149658,
-        "passed": true,
-        "detail": "w_5 >= 0"
-      },
-      "range_w5_hi": {
-        "slack": 0.07727064018503416,
-        "passed": true,
-        "detail": "w_5 <= 1"
-      },
-      "range_w6_lo": {
-        "slack": 0.9840931160379445,
-        "passed": true,
-        "detail": "w_6 >= 0"
-      },
-      "range_w6_hi": {
-        "slack": 0.01590688396205553,
-        "passed": true,
-        "detail": "w_6 <= 1"
+        "detail": "eps >= 0 and w_i in [0, 1] for i=3..6 (w_2 = eps/2)",
+        "n_scalars": 9
       },
       "norm_deg3": {
-        "slack": 0.4869500476738746,
+        "slack": 0.4868581542544721,
         "passed": true,
-        "detail": "w_3 + (3/2)*eps <= 1"
+        "detail": "w_3 + (3/2)*eps <= 1",
+        "n_scalars": 1
       },
       "norm_deg4": {
-        "slack": 0.22184255452132595,
+        "slack": 0.2218219368086113,
         "passed": true,
-        "detail": "w_4 + 2*eps <= 1"
+        "detail": "w_4 + 2*eps <= 1",
+        "n_scalars": 1
+      },
+      "del_mono_deg2": {
+        "slack": 0.00021281394144818412,
+        "passed": true,
+        "detail": "Delta_2 = w_2 - w_1 = eps/2 >= 0",
+        "n_scalars": 1
       },
       "del_mono_deg3": {
-        "slack": 0.5124005992455414,
+        "slack": 0.5122905899797351,
         "passed": true,
-        "detail": "Delta_3 = w_3 >= 0"
+        "detail": "Delta_3 = w_3 - w_2 >= 0",
+        "n_scalars": 1
       },
       "del_mono_deg4": {
-        "slack": 0.2635923359645195,
+        "slack": 0.2635465198557236,
         "passed": true,
-        "detail": "Delta_4 = w_4 - w_3 - 3*eps >= 0"
+        "detail": "Delta_4 = w_4 - w_3 - 3*eps >= 0",
+        "n_scalars": 1
       },
       "del_mono_deg5": {
-        "slack": 0.14370611022884655,
+        "slack": 0.14371267291150908,
         "passed": true,
-        "detail": "Delta_5 = w_5 - w_4 - 4*eps >= 0"
+        "detail": "Delta_5 = w_5 - w_4 - 4*eps >= 0",
+        "n_scalars": 1
       },
       "del_mono_deg6": {
-        "slack": 0.06136375622297863,
+        "slack": 0.06135577118411717,
         "passed": true,
-        "detail": "Delta_6 = w_6 - w_5 >= 0"
+        "detail": "Delta_6 = w_6 - w_5 >= 0",
+        "n_scalars": 1
       },
       "del_mono_deg7": {
-        "slack": 0.01590688396205553,
+        "slack": 0.015902236947192283,
         "passed": true,
-        "detail": "Delta_7 = 1 - w_6 >= 0"
+        "detail": "Delta_7 = 1 - w_6 >= 0",
+        "n_scalars": 1
       },
-      "fold_4.2_deg2": {
-        "slack": 0.24577794890496346,
+      "fold_4.2_deg2_a2": {
+        "slack": 0.0,
         "passed": true,
-        "detail": "min over a,b>=3 at (a=3,b=3,d*=4)"
+        "detail": "min over a=2, 2<=b<=7 at (a=2,b=3,d*=3)",
+        "n_scalars": 6
+      },
+      "fold_4.2_deg2_age3": {
+        "slack": 0.2461903028266335,
+        "passed": true,
+        "detail": "min over 3<=a<=b<=7 at (a=3,b=3,d*=4)",
+        "n_scalars": 15
       },
       "fold_4.3_deg3": {
-        "slack": 0.4690347194779213,
+        "slack": 0.469353035451765,
         "passed": true,
-        "detail": "min over a,b,c>=3 at (a=3,b=3,c=4)"
+        "detail": "min over 3<=a<=b<=7, 3<=c<=7 at (a=3,b=3,c=4)",
+        "n_scalars": 75
       },
       "fold_4.4_deg4_2edges": {
-        "slack": 0.8812633822114723,
+        "slack": 0.8815265025332237,
         "passed": true,
-        "detail": "min(5w_4 - 2w_5 - w_6, 5w_4 - 3) - 12*eps >= 0"
+        "detail": "min(5w_4 - 2w_5 - w_6, 5w_4 - 3) - 12*eps >= 0",
+        "n_scalars": 2
       },
       "fold_4.5_deg4_tri": {
-        "slack": 0.6163723400857849,
+        "slack": 0.6167030990288109,
         "passed": true,
-        "detail": "min(4w_4 + w_3 - 3w_5, 4w_4 + w_3 - 3) - 12*eps >= 0"
+        "detail": "min(4w_4 + w_3 - 3w_5, 4w_4 + w_3 - 3) - 12*eps >= 0",
+        "n_scalars": 2
       }
     },
-    "min_slack": 0.0004329020537226366,
-    "bottleneck_check": "nonneg_eps"
+    "total_scalar_inequalities": 117,
+    "min_slack": 0.0,
+    "bottleneck_check": "fold_4.2_deg2_a2"
   },
   "round6_cert_audit": {
     "passed": true,
     "checks": {
-      "nonneg_eps": {
-        "slack": 0.000433,
+      "box_and_nonneg": {
+        "slack": 0.000426,
         "passed": true,
-        "detail": "eps >= 0"
-      },
-      "range_w3_lo": {
-        "slack": 0.512401,
-        "passed": true,
-        "detail": "w_3 >= 0"
-      },
-      "range_w3_hi": {
-        "slack": 0.487599,
-        "passed": true,
-        "detail": "w_3 <= 1"
-      },
-      "range_w4_lo": {
-        "slack": 0.777292,
-        "passed": true,
-        "detail": "w_4 >= 0"
-      },
-      "range_w4_hi": {
-        "slack": 0.22270800000000002,
-        "passed": true,
-        "detail": "w_4 <= 1"
-      },
-      "range_w5_lo": {
-        "slack": 0.922729,
-        "passed": true,
-        "detail": "w_5 >= 0"
-      },
-      "range_w5_hi": {
-        "slack": 0.07727099999999998,
-        "passed": true,
-        "detail": "w_5 <= 1"
-      },
-      "range_w6_lo": {
-        "slack": 0.984093,
-        "passed": true,
-        "detail": "w_6 >= 0"
-      },
-      "range_w6_hi": {
-        "slack": 0.015907000000000004,
-        "passed": true,
-        "detail": "w_6 <= 1"
+        "detail": "eps >= 0 and w_i in [0, 1] for i=3..6 (w_2 = eps/2)",
+        "n_scalars": 9
       },
       "norm_deg3": {
-        "slack": 0.48694950000000004,
+        "slack": 0.486858,
         "passed": true,
-        "detail": "w_3 + (3/2)*eps <= 1"
+        "detail": "w_3 + (3/2)*eps <= 1",
+        "n_scalars": 1
       },
       "norm_deg4": {
-        "slack": 0.22184199999999998,
+        "slack": 0.22182100000000005,
         "passed": true,
-        "detail": "w_4 + 2*eps <= 1"
+        "detail": "w_4 + 2*eps <= 1",
+        "n_scalars": 1
+      },
+      "del_mono_deg2": {
+        "slack": 0.000213,
+        "passed": true,
+        "detail": "Delta_2 = w_2 - w_1 = eps/2 >= 0",
+        "n_scalars": 1
       },
       "del_mono_deg3": {
-        "slack": 0.512401,
+        "slack": 0.51229,
         "passed": true,
-        "detail": "Delta_3 = w_3 >= 0"
+        "detail": "Delta_3 = w_3 - w_2 >= 0",
+        "n_scalars": 1
       },
       "del_mono_deg4": {
-        "slack": 0.263592,
+        "slack": 0.26354599999999995,
         "passed": true,
-        "detail": "Delta_4 = w_4 - w_3 - 3*eps >= 0"
+        "detail": "Delta_4 = w_4 - w_3 - 3*eps >= 0",
+        "n_scalars": 1
       },
       "del_mono_deg5": {
-        "slack": 0.14370500000000003,
+        "slack": 0.14371099999999995,
         "passed": true,
-        "detail": "Delta_5 = w_5 - w_4 - 4*eps >= 0"
+        "detail": "Delta_5 = w_5 - w_4 - 4*eps >= 0",
+        "n_scalars": 1
       },
       "del_mono_deg6": {
-        "slack": 0.061363999999999974,
+        "slack": 0.06135600000000008,
         "passed": true,
-        "detail": "Delta_6 = w_6 - w_5 >= 0"
+        "detail": "Delta_6 = w_6 - w_5 >= 0",
+        "n_scalars": 1
       },
       "del_mono_deg7": {
-        "slack": 0.015907000000000004,
+        "slack": 0.01590199999999997,
         "passed": true,
-        "detail": "Delta_7 = 1 - w_6 >= 0"
+        "detail": "Delta_7 = 1 - w_6 >= 0",
+        "n_scalars": 1
       },
-      "fold_4.2_deg2": {
-        "slack": 0.245778,
+      "fold_4.2_deg2_a2": {
+        "slack": 0.0,
         "passed": true,
-        "detail": "min over a,b>=3 at (a=3,b=3,d*=4)"
+        "detail": "min over a=2, 2<=b<=7 at (a=2,b=3,d*=3)",
+        "n_scalars": 6
+      },
+      "fold_4.2_deg2_age3": {
+        "slack": 0.2461880000000001,
+        "passed": true,
+        "detail": "min over 3<=a<=b<=7 at (a=3,b=3,d*=4)",
+        "n_scalars": 15
       },
       "fold_4.3_deg3": {
-        "slack": 0.46903700000000004,
+        "slack": 0.4693520000000002,
         "passed": true,
-        "detail": "min over a,b,c>=3 at (a=3,b=3,c=4)"
+        "detail": "min over 3<=a<=b<=7, 3<=c<=7 at (a=3,b=3,c=4)",
+        "n_scalars": 75
       },
       "fold_4.4_deg4_2edges": {
-        "slack": 0.881264,
+        "slack": 0.8815230000000001,
         "passed": true,
-        "detail": "min(5w_4 - 2w_5 - w_6, 5w_4 - 3) - 12*eps >= 0"
+        "detail": "min(5w_4 - 2w_5 - w_6, 5w_4 - 3) - 12*eps >= 0",
+        "n_scalars": 2
       },
       "fold_4.5_deg4_tri": {
-        "slack": 0.6163730000000001,
+        "slack": 0.6166990000000001,
         "passed": true,
-        "detail": "min(4w_4 + w_3 - 3w_5, 4w_4 + w_3 - 3) - 12*eps >= 0"
+        "detail": "min(4w_4 + w_3 - 3w_5, 4w_4 + w_3 - 3) - 12*eps >= 0",
+        "n_scalars": 2
       }
     },
-    "min_slack": 0.000433,
-    "bottleneck_check": "nonneg_eps"
+    "total_scalar_inequalities": 117,
+    "min_slack": 0.0,
+    "bottleneck_check": "fold_4.2_deg2_a2"
   },
   "monte_carlo_1000_graphs": {
     "passed": true,
@@ -220,8 +190,14 @@
       "max_mu_over_n": 1.0,
       "min_edge_deletion_drop": 0.0,
       "min_vertex_deletion_drop": 0.0,
-      "min_deg2_folding_drop": 0.24664399999999986,
-      "n_deg2_foldings_tested": 325.0
+      "min_deg2_folding_drop_all": -1.7763568394002505e-15,
+      "min_deg2_folding_drop_a2": -1.7763568394002505e-15,
+      "n_deg2_foldings_tested": 1535.0,
+      "n_deg2_foldings_a2_tested": 566.0,
+      "g1_repaired_drop_v": 0.0,
+      "g1_repaired_drop_u1": 0.0,
+      "g1_unrepaired_w2_zero_drop_v": -0.00042600000000092564,
+      "g1_unrepaired_w2_zero_drop_u1": -0.00042600000000092564
     }
   }
 }

@@ -492,9 +492,10 @@ class FGKSoda2006DegreeAnalyzer:
             vals = e1 + e2
             hits = np.where(vals >= 1.0 - slack_tol)[0]
             for idx in hits:
+                g1 = A1[idx].copy()
                 g2 = A2[idx] + P[idx] @ G_c
-                grad = -ln_b * (e1[idx] * A1[idx] + e2[idx] * g2)
-                active.append((labels[int(idx)], float(vals[idx]), float(dk1[idx]), float(dk2[idx]), grad))
+                grad = -ln_b * (e1[idx] * g1 + e2[idx] * g2)
+                active.append((labels[int(idx)], float(vals[idx]), float(dk1[idx]), float(dk2[idx]), grad, g1, g2))
 
         hA1, hc1, hA2, hc2, hlbls = self.high
         dk1 = hA1 @ x + hc1
@@ -504,8 +505,10 @@ class FGKSoda2006DegreeAnalyzer:
         vals = e1 + e2
         hits = np.where(vals >= 1.0 - slack_tol)[0]
         for idx in hits:
-            grad = -ln_b * (e1[idx] * hA1[idx] + e2[idx] * hA2[idx])
-            active.append((hlbls[int(idx)], float(vals[idx]), float(dk1[idx]), float(dk2[idx]), grad))
+            g1 = hA1[idx].copy()
+            g2 = hA2[idx].copy()
+            grad = -ln_b * (e1[idx] * g1 + e2[idx] * g2)
+            active.append((hlbls[int(idx)], float(vals[idx]), float(dk1[idx]), float(dk2[idx]), grad, g1, g2))
 
         active.sort(key=lambda item: item[1], reverse=True)
         return active
@@ -562,7 +565,8 @@ class FGKSoda2006Edge34Analyzer:
 
         mu(G) = sum_{v in V} w_{d(v)} + eps * |{uv in E : {d(u), d(v)} = {3, 4}}|,
 
-    where w_0 = w_1 = w_2 = 0, w_i = 1 for i >= 7, eps >= 0.
+    where w_0 = w_1 = 0, w_2 = eps / 2 (ensuring unconditional graph-level soundness for ALL
+    degree-2 foldings including a = 2, b in {3, 4}), w_i = 1 for i >= 7, eps >= 0.
     Free parameter vector: x = [w_3, w_4, w_5, w_6, eps] (K = 5).
     """
 
@@ -573,9 +577,12 @@ class FGKSoda2006Edge34Analyzer:
     @staticmethod
     def check_soundness(x: np.ndarray, tol: float = 1e-12) -> Tuple[bool, str]:
         w3, w4, w5, w6, eps = [float(v) for v in x]
-        w = [0.0, 0.0, 0.0, w3, w4, w5, w6, 1.0, 1.0]
+        w2 = 0.5 * eps
+        w = [0.0, 0.0, w2, w3, w4, w5, w6, 1.0, 1.0]
         if eps < -tol:
             return False, f"eps={eps} < 0"
+        if w2 > 1.0 + tol:
+            return False, f"w_2={w2} > 1"
         for i in range(3, 7):
             if w[i] < -tol or w[i] > 1.0 + tol:
                 return False, f"w_{i}={w[i]} out of [0,1]"
@@ -584,7 +591,11 @@ class FGKSoda2006Edge34Analyzer:
             return False, "normalization at degree 3 violated"
         if w4 + 2.0 * eps > 1.0 + tol:
             return False, "normalization at degree 4 violated"
-        # 2. Edge-deletion / dominance monotonicity at every degree a >= 1:
+        # 2. Edge-deletion / dominance monotonicity at every degree a >= 2:
+        if w2 < -tol:
+            return False, "deletion monotonicity at degree 2 violated"
+        if w3 - w2 < -tol:
+            return False, "deletion monotonicity at degree 3 violated"
         if w4 - w3 - 3.0 * eps < -tol:
             return False, "deletion monotonicity at degree 4 violated"
         if w5 - w4 - 4.0 * eps < -tol:
@@ -593,16 +604,20 @@ class FGKSoda2006Edge34Analyzer:
             return False, "deletion monotonicity at degree 6 violated"
         if 1.0 - w6 < -tol:
             return False, "deletion monotonicity at degree 7 violated"
-        # 3. Folding (4.2) d=2 with conservative +4*eps for newly created deg-3/4 vertex:
-        if 2.0 * w3 < w4 + 4.0 * eps - tol:
-            return False, "folding (4.2) violated at (3,3)->4"
-        for a in range(3, 8):
+        # 3. Unconditional graph-level degree-2 folding (4.2) for ALL 2 <= a <= b <= 7:
+        #    When a = 2, b in {3, 4}: u1 (deg 2) has 1 external edge (<= +1*eps), while u2
+        #    already had degree b so u2's external edges cannot newly become (3,4)-edges;
+        #    thus 2*w_2 - eps >= 0 is exact. When a >= 3, at most 4*eps if d* in {3,4}.
+        for a in range(2, 8):
             for b in range(a, 8):
                 ds = min(a + b - 2, 7)
-                eb = 4.0 * eps if ds in (3, 4) else 0.0
-                if w[a] + w[b] < w[ds] + eb - tol:
+                if a == 2:
+                    eb = eps if b in (3, 4) else 0.0
+                else:
+                    eb = 4.0 * eps if ds in (3, 4) else 0.0
+                if w2 + w[a] + w[b] < w[ds] + eb - tol:
                     return False, f"folding (4.2) violated at ({a},{b})"
-        # 4. Folding (4.3) d=3:
+        # 4. Algebraic compatibility with FGK SODA 2006 folding (4.3) d=3:
         for a in range(3, 8):
             for b in range(a, 8):
                 for c in range(3, 8):
@@ -610,7 +625,7 @@ class FGKSoda2006Edge34Analyzer:
                     eb = (4.0 * eps if d1 in (3, 4) else 0.0) + (4.0 * eps if d2 in (3, 4) else 0.0)
                     if w3 + w[a] + w[b] + w[c] < w[d1] + w[d2] + eb - tol:
                         return False, f"folding (4.3) violated at ({a},{b},{c})"
-        # 5. Folding (4.4)-(4.5) d=4 (conservative +12*eps even if common neighbors drop new vertices to deg 4):
+        # 5. Algebraic compatibility with FGK SODA 2006 folding (4.4)-(4.5) d=4:
         if 5.0 * w4 < 2.0 * w5 + w6 + 12.0 * eps - tol or 5.0 * w4 < 3.0 + 12.0 * eps - tol:
             return False, "folding (4.4) violated"
         if 4.0 * w4 + w3 < 3.0 * w5 + 12.0 * eps - tol or 4.0 * w4 + w3 < 3.0 + 12.0 * eps - tol:
@@ -628,13 +643,14 @@ class FGKSoda2006Edge34Analyzer:
         return vd
 
     def evaluate_full(self, x: np.ndarray, top_k: int = 15) -> EvaluationReport:
-        """Exhaustive 100% sound evaluation across all degrees d=3..7 and d>=8."""
+        """Exhaustive evaluation across all degrees d=3..7 and d>=8 with w_2 = eps/2."""
         ok, msg = self.check_soundness(x)
         if not ok:
             return EvaluationReport(False, msg, float("inf"), float("inf"), None, [], 0)
 
         w3, w4, w5, w6, eps = [float(v) for v in x]
-        w = [0.0, 0.0, 0.0, w3, w4, w5, w6, 1.0, 1.0]
+        w2 = 0.5 * eps
+        w = [0.0, 0.0, w2, w3, w4, w5, w6, 1.0, 1.0]
         dw = [0.0] + [w[i] - w[i - 1] for i in range(1, len(w))]
         all_recs: List[RecurrenceResult] = []
 
@@ -642,23 +658,21 @@ class FGKSoda2006Edge34Analyzer:
             t = branching_number(dk1, dk2)
             all_recs.append(RecurrenceResult(lbl, d, dk1, dk2, t, exponent_base2(t)))
 
-        # d = 3 (3-regular: zero (3,4) edges in G; 1-fold creates deg-4 vertex with <= 4*eps)
+        # d = 3 (3-regular: zero (3,4) edges in G; neighbors drop 3->2 giving dw[3] = w3 - w2)
         for p in weighted_partitions(6, 3):
             if p[2] >= 2:
                 continue
             extra = 0.0
             if p[2] > 0 or p[1] == 3:
-                extra = w3
+                extra = w3 - w2
             elif p[0] == 6:
-                extra = 2.0 * w3 - w4 - 4.0 * eps
-            dk1 = 4.0 * w3 + p[2] * w3 + p[1] * w3 + extra
-            dk2 = 4.0 * w3 + sum(p[h - 1] * w3 for h in range(1, 4))
+                # Folding one deg-2 neighbor removes w2 + 2*w3 and creates one deg-4 vertex (<= +4*eps)
+                extra = w2 + 2.0 * w3 - w4 - 4.0 * eps
+            dk1 = w3 + 3.0 * (w3 - w2) + p[2] * w3 + p[1] * w3 + extra
+            dk2 = 4.0 * w3 + p[0] * (w3 - w2) + (p[1] + p[2]) * w3
             add_rec(f"d=3 p={p}", 3, dk1, dk2)
 
         # d = 4 (exact coupled boundary edge accounting over all ein and N^2 degree splits)
-        # Note: Step (3) folds any deg-3 vertex with >= 1 edge in its neighborhood, so no deg-3
-        # neighbor in N(v) can be adjacent to another vertex in N(v); hence e_in consists solely
-        # of (4,4)-edges, e3_out = 2*m3, and e4_out = 3*m4 - 2*ein.
         for m in compositions(4, 2):
             m3, m4 = m
             max_ein = min(2, m4 * (m4 - 1) // 2)
@@ -689,7 +703,7 @@ class FGKSoda2006Edge34Analyzer:
                                         dk2 = (
                                             dk2_v + (a34 + a43) * eps
                                             + (p44 + p43) * w4 + p33 * w3
-                                            + n32 * w3 + n42 * w4 + n31 * w3
+                                            + n32 * w3 + n42 * (w4 - w2) + n31 * (w3 - w2)
                                             + n41 * self._n2_drop(w, eps, 4, 1)
                                         )
                                         add_rec(
@@ -759,9 +773,8 @@ class FGKSoda2006Edge34Analyzer:
         return EvaluationReport(True, "OK", worst.base, worst.exponent, worst, all_recs[:top_k], len(all_recs))
 
     def eval_epigraph_and_grad(self, x: np.ndarray, base: float) -> Tuple[float, np.ndarray, str]:
-        """Exact convex epigraph & subgradient oracle over the active + near-active coupled cone of F5."""
+        """Exact convex epigraph & subgradient oracle over the active + near-active coupled cone of F5 (w2=eps/2)."""
         w3, w4, w5, w6, eps = [float(v) for v in x]
-        # Linear soundness checks
         if eps < 0.0:
             return 10.0 - eps, np.array([0, 0, 0, 0, -1.0]), "eps>=0"
         if w3 < 0.5:
@@ -774,15 +787,15 @@ class FGKSoda2006Edge34Analyzer:
             return 10.0 - (w5 - w4 - 4.0 * eps), np.array([0, 1.0, -1.0, 0, 4.0]), "mono5"
         if w6 - w5 < 0.0:
             return 10.0 - (w6 - w5), np.array([0, 0, 1.0, -1.0, 0]), "mono6"
-        if 2.0 * w3 - w4 - 4.0 * eps < 0.0:
-            return 10.0 - (2.0 * w3 - w4 - 4.0 * eps), np.array([-2.0, 1.0, 0, 0, 4.0]), "fold2"
+        if 2.0 * w3 - w4 - 3.5 * eps < 0.0:
+            return 10.0 - (2.0 * w3 - w4 - 3.5 * eps), np.array([-2.0, 1.0, 0, 0, 3.5]), "fold2"
 
         ln_b = math.log(base)
         mv = -1.0
         bg = np.zeros(5, dtype=float)
         wl = ""
 
-        # Exact affine recurrences covering all tight & near-tight families (verified afterward by evaluate_full!)
+        # Exact affine recurrences with w_2 = eps/2 (verified afterward by evaluate_full!)
         specs = [
             ("d=7 m=(0,0,0,0,7) pd=0 pdm1=0",
              np.array([0, 0, 0, -7.0, 0]), 8.0,
@@ -796,29 +809,29 @@ class FGKSoda2006Edge34Analyzer:
             ("d=5 M=0 m=(0,1,4) e=(0,2,5) k3=0",
              np.array([-1.0, -3.0, 5.0, 0, -3.0]), 0.0,
              np.array([0, -4.0, 10.0, 0, -20.0]), 0.0),
-            ("d=4 m=(0,4) ein=2 split=(0,0,4,0,0,0)",
+            ("d=4 m=(0,4) ein=2 split=(0,0,4,0,0,0,0)",
              np.array([-4.0, 5.0, 0, 0, 8.0]), 0.0,
              np.array([4.0, 5.0, 0, 0, 8.0]), 0.0),
-            ("d=4 m=(0,4) ein=2 split=(0,8,0,0,0,0)",
+            ("d=4 m=(0,4) ein=2 split=(0,8,0,0,0,0,0)",
              np.array([-4.0, 5.0, 0, 0, -8.0]), 0.0,
              np.array([-8.0, 13.0, 0, 0, -24.0]), 0.0),
-            ("d=4 m=(1,3) ein=2 split=(0,1,3,0,0,0)",
-             np.array([-2.0, 4.0, 0, 0, 4.0]), 0.0,
+            ("d=4 m=(1,3) ein=2 split=(0,1,3,0,0,0,0)",
+             np.array([-2.0, 4.0, 0, 0, 3.5]), 0.0,
              np.array([3.0, 5.0, 0, 0, 2.0]), 0.0),
-            ("d=4 m=(1,3) ein=2 split=(0,7,0,0,0,0)",
-             np.array([-2.0, 4.0, 0, 0, -2.0]), 0.0,
+            ("d=4 m=(1,3) ein=2 split=(0,7,0,0,0,0,0)",
+             np.array([-2.0, 4.0, 0, 0, -2.5]), 0.0,
              np.array([-6.0, 11.0, 0, 0, -18.0]), 0.0),
             ("d=3 p=(4,1,0)",
-             np.array([5.0, 0, 0, 0, 0]), 0.0,
-             np.array([9.0, 0, 0, 0, 0]), 0.0),
+             np.array([5.0, 0, 0, 0, -1.5]), 0.0,
+             np.array([9.0, 0, 0, 0, -2.0]), 0.0),
             ("d=3 p=(6,0,0)",
-             np.array([6.0, -1.0, 0, 0, -4.0]), 0.0,
-             np.array([10.0, 0, 0, 0, 0]), 0.0),
-            ("d=4 m=(0,4) ein=2 split=(0,2,3,0,0,0)",
+             np.array([6.0, -1.0, 0, 0, -5.0]), 0.0,
+             np.array([10.0, 0, 0, 0, -3.0]), 0.0),
+            ("d=4 m=(0,4) ein=2 split=(0,2,3,0,0,0,0)",
              np.array([-4.0, 5.0, 0, 0, 4.0]), 0.0,
              np.array([1.0, 7.0, 0, 0, 0.0]), 0.0),
-            ("d=4 m=(1,3) ein=2 split=(0,3,2,0,0,0)",
-             np.array([-2.0, 4.0, 0, 0, 0.0]), 0.0,
+            ("d=4 m=(1,3) ein=2 split=(0,3,2,0,0,0,0)",
+             np.array([-2.0, 4.0, 0, 0, -0.5]), 0.0,
              np.array([0.0, 7.0, 0, 0, -6.0]), 0.0),
         ]
         for lbl, a1, c1, a2, c2 in specs:
@@ -835,7 +848,7 @@ class FGKSoda2006Edge34Analyzer:
     def get_active_gradients(
         self, x: np.ndarray, base: float, slack_tol: float = 1e-4
     ) -> List[Tuple[str, float, float, float, np.ndarray]]:
-        """Extract exact active recurrences and their gradients for KKT certification."""
+        """Extract exact active recurrences and their gradients for KKT certification (w2=eps/2)."""
         ln_b = math.log(base)
         specs = [
             ("d=7 m=(0,0,0,0,7) pd=0 pdm1=0",
@@ -850,15 +863,15 @@ class FGKSoda2006Edge34Analyzer:
             ("d=5 M=0 m=(0,1,4) e=(0,2,5) k3=0",
              np.array([-1.0, -3.0, 5.0, 0, -3.0]), 0.0,
              np.array([0, -4.0, 10.0, 0, -20.0]), 0.0),
-            ("d=4 m=(0,4) ein=2 split=(0,0,4,0,0,0)",
+            ("d=4 m=(0,4) ein=2 split=(0,0,4,0,0,0,0)",
              np.array([-4.0, 5.0, 0, 0, 8.0]), 0.0,
              np.array([4.0, 5.0, 0, 0, 8.0]), 0.0),
-            ("d=4 m=(1,3) ein=2 split=(0,1,3,0,0,0)",
-             np.array([-2.0, 4.0, 0, 0, 4.0]), 0.0,
+            ("d=4 m=(1,3) ein=2 split=(0,1,3,0,0,0,0)",
+             np.array([-2.0, 4.0, 0, 0, 3.5]), 0.0,
              np.array([3.0, 5.0, 0, 0, 2.0]), 0.0),
             ("d=3 p=(4,1,0)",
-             np.array([5.0, 0, 0, 0, 0]), 0.0,
-             np.array([9.0, 0, 0, 0, 0]), 0.0),
+             np.array([5.0, 0, 0, 0, -1.5]), 0.0,
+             np.array([9.0, 0, 0, 0, -2.0]), 0.0),
         ]
         active = []
         for lbl, a1, c1, a2, c2 in specs:
@@ -868,12 +881,12 @@ class FGKSoda2006Edge34Analyzer:
             v = e1 + e2
             if v >= 1.0 - slack_tol:
                 grad = -ln_b * (e1 * a1 + e2 * a2)
-                active.append((lbl, v, dk1, dk2, grad))
+                active.append((lbl, v, dk1, dk2, grad, a1.copy(), a2.copy()))
         active.sort(key=lambda item: item[1], reverse=True)
         return active
 
     def eval_max_base_fast(self, x: np.ndarray) -> Tuple[float, str]:
-        """Fast exact minimax base over the active-cone oracle (used for derivative-free benchmarks)."""
+        """Fast exact minimax base over the active-cone oracle (w2=eps/2, used for derivative-free benchmarks)."""
         w3, w4, w5, w6, eps = [float(v) for v in x]
         pen = 0.0
         if eps < 0.0:
@@ -888,8 +901,8 @@ class FGKSoda2006Edge34Analyzer:
             pen += -(w5 - w4 - 4.0 * eps)
         if w6 - w5 < 0.0:
             pen += -(w6 - w5)
-        if 2.0 * w3 - w4 - 4.0 * eps < 0.0:
-            pen += -(2.0 * w3 - w4 - 4.0 * eps)
+        if 2.0 * w3 - w4 - 3.5 * eps < 0.0:
+            pen += -(2.0 * w3 - w4 - 3.5 * eps)
         if pen > 0.0:
             return 2.0 + pen, "infeasible"
 
@@ -900,12 +913,12 @@ class FGKSoda2006Edge34Analyzer:
             ("d=5 m=(0,1,4) e=(0,2,5)", 5.0 * w5 - 3.0 * w4 - w3 - 3.0 * eps, 10.0 * w5 - 4.0 * w4 - 20.0 * eps),
             ("d=4 m=(0,4) split=(0,0,4,0)", 5.0 * w4 - 4.0 * w3 + 8.0 * eps, 5.0 * w4 + 4.0 * w3 + 8.0 * eps),
             ("d=4 m=(0,4) split=(0,8,0,0)", 5.0 * w4 - 4.0 * w3 - 8.0 * eps, 13.0 * w4 - 8.0 * w3 - 24.0 * eps),
-            ("d=4 m=(1,3) split=(0,1,3,0)", 4.0 * w4 - 2.0 * w3 + 4.0 * eps, 5.0 * w4 + 3.0 * w3 + 2.0 * eps),
-            ("d=4 m=(1,3) split=(0,7,0,0)", 4.0 * w4 - 2.0 * w3 - 2.0 * eps, 11.0 * w4 - 6.0 * w3 - 18.0 * eps),
-            ("d=3 p=(4,1,0)", 5.0 * w3, 9.0 * w3),
-            ("d=3 p=(6,0,0)", 6.0 * w3 - w4 - 4.0 * eps, 10.0 * w3),
+            ("d=4 m=(1,3) split=(0,1,3,0)", 4.0 * w4 - 2.0 * w3 + 3.5 * eps, 5.0 * w4 + 3.0 * w3 + 2.0 * eps),
+            ("d=4 m=(1,3) split=(0,7,0,0)", 4.0 * w4 - 2.0 * w3 - 2.5 * eps, 11.0 * w4 - 6.0 * w3 - 18.0 * eps),
+            ("d=3 p=(4,1,0)", 5.0 * w3 - 1.5 * eps, 9.0 * w3 - 2.0 * eps),
+            ("d=3 p=(6,0,0)", 6.0 * w3 - w4 - 5.0 * eps, 10.0 * w3 - 3.0 * eps),
             ("d=4 m=(0,4) split=(0,2,3,0)", 5.0 * w4 - 4.0 * w3 + 4.0 * eps, 7.0 * w4 + w3),
-            ("d=4 m=(1,3) split=(0,3,2,0)", 4.0 * w4 - 2.0 * w3, 7.0 * w4 - 6.0 * eps),
+            ("d=4 m=(1,3) split=(0,3,2,0)", 4.0 * w4 - 2.0 * w3 - 0.5 * eps, 7.0 * w4 - 6.0 * eps),
         ]
         max_b = 0.0
         wl = ""
